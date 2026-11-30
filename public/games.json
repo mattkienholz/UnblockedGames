@@ -1,0 +1,74 @@
+[
+  {
+    "id": "grid-viper",
+    "title": "Grid Viper",
+    "category": "Arcade",
+    "controls": "Arrow Keys / WASD",
+    "description": "Steer the emerald serpent across the grid, collect energy cells, and beat your longest streak.",
+    "thumbnail": "/src/assets/images/game_cover_viper_1796078142149.jpg",
+    "iframe": "<iframe src=\"/games/snake.html\" title=\"Grid Viper\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "tile-merge-2048",
+    "title": "Tile Merge 2048",
+    "category": "Puzzle",
+    "controls": "Arrow Keys / Swipe",
+    "description": "Slide matching numbered tiles together to build up to 2048 without filling the board.",
+    "thumbnail": "/src/assets/images/game_cover_merge_1796078142856.jpg",
+    "iframe": "<iframe src=\"/games/2048.html\" title=\"Tile Merge 2048\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "brick-breaker",
+    "title": "Brick Breaker",
+    "category": "Arcade",
+    "controls": "Mouse / Left & Right",
+    "description": "Deflect the energy sphere off your paddle to shatter layered brick formations and chain combos.",
+    "thumbnail": "/src/assets/images/game_cover_breaker_1796078142983.jpg",
+    "iframe": "<iframe src=\"/games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "block-drop",
+    "title": "Block Drop",
+    "category": "Classic",
+    "controls": "Arrows / Space to Drop",
+    "description": "Rotate and stack falling geometric blocks to clear horizontal lines as speed ramps up.",
+    "thumbnail": "/src/assets/images/game_cover_blocks_1796078143541.jpg",
+    "iframe": "<iframe src=\"/games/tetris.html\" title=\"Block Drop\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "mine-grid",
+    "title": "Mine Grid",
+    "category": "Puzzle",
+    "controls": "Click / Right-Click Flag",
+    "description": "Deduce hidden hazards using numeric adjacency clues across three board sizes.",
+    "thumbnail": "/src/assets/images/game_cover_mines_1796078144297.jpg",
+    "iframe": "<iframe src=\"/games/minesweeper.html\" title=\"Mine Grid\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "asteroid-drift",
+    "title": "Asteroid Drift",
+    "category": "Action",
+    "controls": "WASD / Space to Fire",
+    "description": "Pilot your interceptor through incoming rock fields, blast hazards, and survive waves.",
+    "thumbnail": "/src/assets/images/game_cover_asteroid_1796078144108.jpg",
+    "iframe": "<iframe src=\"/games/space-dodger.html\" title=\"Asteroid Drift\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "court-pong",
+    "title": "Court Pong",
+    "category": "Classic",
+    "controls": "W & S or Arrow Keys",
+    "description": "Fast-paced table rally against a responsive bot or a local friend to seven points.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"/games/pong.html\" title=\"Court Pong\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "signal-match",
+    "title": "Signal Match",
+    "category": "Puzzle",
+    "controls": "Mouse / Tap",
+    "description": "Flip geometric signal cards and clear every matching pair in as few moves as possible.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"/games/memory-match.html\" title=\"Signal Match\" loading=\"lazy\" allowfullscreen></iframe>"
+  }
+]

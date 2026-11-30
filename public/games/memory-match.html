@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Signal Match</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #070c17;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 14px;
+        padding: 16px;
+        user-select: none;
+      }
+      .top {
+        width: min(92vw, 440px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .btn {
+        background: #131c31;
+        border: 1px solid rgba(148,163,184,0.28);
+        color: #f8fafc;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .grid {
+        width: min(92vw, 440px);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .card {
+        aspect-ratio: 1 / 1;
+        border-radius: 10px;
+        border: 1px solid rgba(148,163,184,0.22);
+        background: #131c31;
+        color: #f8fafc;
+        font-size: 28px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+      }
+      .card:hover:not(.open):not(.matched) { border-color: rgba(148,163,184,0.5); }
+      .card.open { background: #1e293b; border-color: #38bdf8; }
+      .card.matched { background: rgba(16,185,129,0.16); border-color: #10b981; color: #34d399; cursor: default; }
+      .status { font-size: 14px; color: #94a3b8; min-height: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>Moves: <span id="moves">0</span> · Pairs: <span id="pairs">0</span>/8</div>
+      <button class="btn" id="reset-btn" type="button">New Board</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="status" id="status">Flip two tiles to match all eight geometric pairs.</div>
+
+    <script>
+      const SYMBOLS = ['◆', '▲', '●', '■', '★', '✚', '✦', '⬡'];
+      const gridEl = document.getElementById('grid');
+      const movesEl = document.getElementById('moves');
+      const pairsEl = document.getElementById('pairs');
+      const statusEl = document.getElementById('status');
+      const resetBtn = document.getElementById('reset-btn');
+
+      let deck = [];
+      let flipped = [];
+      let locked = false;
+      let moves = 0;
+      let pairs = 0;
+
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      function init() {
+        deck = shuffle([...SYMBOLS, ...SYMBOLS]).map((sym, idx) => ({
+          id: idx,
+          sym,
+          open: false,
+          matched: false,
+        }));
+        flipped = [];
+        locked = false;
+        moves = 0;
+        pairs = 0;
+        movesEl.textContent = '0';
+        pairsEl.textContent = '0';
+        statusEl.textContent = 'Flip two tiles to match all eight geometric pairs.';
+        render();
+      }
+
+      function handleFlip(card) {
+        if (locked || card.open || card.matched) return;
+        card.open = true;
+        flipped.push(card);
+        render();
+
+        if (flipped.length === 2) {
+          moves++;
+          movesEl.textContent = moves;
+          const [a, b] = flipped;
+          if (a.sym === b.sym) {
+            a.matched = true;
+            b.matched = true;
+            pairs++;
+            pairsEl.textContent = pairs;
+            flipped = [];
+            render();
+            if (pairs === 8) {
+              statusEl.textContent = `All pairs matched in ${moves} moves!`;
+            }
+          } else {
+            locked = true;
+            setTimeout(() => {
+              a.open = false;
+              b.open = false;
+              flipped = [];
+              locked = false;
+              render();
+            }, 620);
+          }
+        }
+      }
+
+      function render() {
+        gridEl.innerHTML = '';
+        deck.forEach((card) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'card';
+          if (card.matched) btn.classList.add('matched');
+          else if (card.open) btn.classList.add('open');
+          btn.textContent = card.open || card.matched ? card.sym : '';
+          btn.setAttribute('aria-label', card.open || card.matched ? card.sym : 'Hidden card');
+          btn.addEventListener('click', () => handleFlip(card));
+          gridEl.appendChild(btn);
+        });
+      }
+
+      resetBtn.addEventListener('click', init);
+      init();
+    </script>
+  </body>
+</html>

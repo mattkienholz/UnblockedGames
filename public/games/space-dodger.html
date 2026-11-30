@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asteroid Drift</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #070c17;
+        color: #f8fafc;
+        font-family: system-ui, -apple-system, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        gap: 10px;
+        user-select: none;
+      }
+      .hud {
+        width: min(94vw, 680px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .btn {
+        background: #131c31;
+        border: 1px solid rgba(148,163,184,0.28);
+        color: #f8fafc;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-accent { background: #10b981; border-color: #10b981; color: #042f2e; }
+      .stage {
+        position: relative;
+        width: min(94vw, 680px);
+        aspect-ratio: 16 / 10;
+        background: #0b1120;
+        border: 1px solid rgba(148,163,184,0.25);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      canvas { width: 100%; height: 100%; display: block; }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(7, 12, 23, 0.86);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-align: center;
+        padding: 20px;
+      }
+      .overlay.hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="hud">
+      <div>Score: <span id="score">0</span> · Shield: <span id="shield">3</span> · Best: <span id="best">0</span></div>
+      <button class="btn" id="restart-btn" type="button">Restart</button>
+    </div>
+    <div class="stage">
+      <canvas id="c" width="680" height="425"></canvas>
+      <div class="overlay" id="overlay">
+        <h2 id="ov-title" style="margin:0;">Asteroid Drift</h2>
+        <p id="ov-sub" style="margin:0;color:#94a3b8;font-size:14px;">WASD or Arrows to steer · Space to fire lasers.</p>
+        <button class="btn btn-accent" id="start-btn" type="button">Launch Ship</button>
+      </div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('c');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const shieldEl = document.getElementById('shield');
+      const bestEl = document.getElementById('best');
+      const overlay = document.getElementById('overlay');
+      const ovTitle = document.getElementById('ov-title');
+      const ovSub = document.getElementById('ov-sub');
+      const startBtn = document.getElementById('start-btn');
+      const restartBtn = document.getElementById('restart-btn');
+
+      let ship = { x: 80, y: 212, w: 28, h: 20 };
+      let bullets = [];
+      let rocks = [];
+      let stars = Array.from({ length: 45 }, () => ({
+        x: Math.random() * 680,
+        y: Math.random() * 425,
+        s: 1 + Math.random() * 2,
+      }));
+      let score = 0;
+      let shield = 3;
+      let best = Number(localStorage.getItem('asteroid_drift_best') || 0);
+      let running = false;
+      let spawnTick = 0;
+      let fireCooldown = 0;
+      const keys = {};
+
+      bestEl.textContent = best;
+
+      function startGame() {
+        ship = { x: 76, y: canvas.height / 2, w: 28, h: 20 };
+        bullets = [];
+        rocks = [];
+        score = 0;
+        shield = 3;
+        spawnTick = 0;
+        scoreEl.textContent = '0';
+        shieldEl.textContent = '3';
+        running = true;
+        overlay.classList.add('hidden');
+      }
+
+      function spawnRock() {
+        const r = 14 + Math.random() * 18;
+        const speed = 2.6 + Math.random() * 2.4 + Math.min(3, score / 300);
+        rocks.push({
+          x: canvas.width + r,
+          y: r + Math.random() * (canvas.height - r * 2),
+          r,
+          vx: -speed,
+          hp: r > 24 ? 2 : 1,
+        });
+      }
+
+      function update() {
+        if (running) {
+          if (keys['arrowup'] || keys['w']) ship.y -= 4.8;
+          if (keys['arrowdown'] || keys['s']) ship.y += 4.8;
+          if (keys['arrowleft'] || keys['a']) ship.x -= 4.2;
+          if (keys['arrowright'] || keys['d']) ship.x += 4.2;
+
+          ship.x = Math.max(24, Math.min(canvas.width - 30, ship.x));
+          ship.y = Math.max(20, Math.min(canvas.height - 20, ship.y));
+
+          if (fireCooldown > 0) fireCooldown--;
+          if (keys[' '] && fireCooldown <= 0) {
+            bullets.push({ x: ship.x + 18, y: ship.y, vx: 9.5 });
+            fireCooldown = 11;
+          }
+
+          spawnTick++;
+          const spawnRate = Math.max(16, 40 - Math.floor(score / 150));
+          if (spawnTick >= spawnRate) {
+            spawnRock();
+            spawnTick = 0;
+          }
+
+          bullets.forEach((b) => { b.x += b.vx; });
+          bullets = bullets.filter((b) => b.x < canvas.width + 12);
+
+          rocks.forEach((rk) => { rk.x += rk.vx; });
+
+          for (let i = rocks.length - 1; i >= 0; i--) {
+            const rk = rocks[i];
+            let destroyed = false;
+            for (let j = bullets.length - 1; j >= 0; j--) {
+              const b = bullets[j];
+              const dist = Math.hypot(b.x - rk.x, b.y - rk.y);
+              if (dist < rk.r + 4) {
+                bullets.splice(j, 1);
+                rk.hp--;
+                if (rk.hp <= 0) {
+                  rocks.splice(i, 1);
+                  score += 20;
+                  scoreEl.textContent = score;
+                  if (score > best) {
+                    best = score;
+                    bestEl.textContent = best;
+                    localStorage.setItem('asteroid_drift_best', String(best));
+                  }
+                  destroyed = true;
+                  break;
+                }
+              }
+            }
+            if (destroyed) continue;
+
+            if (Math.hypot(ship.x - rk.x, ship.y - rk.y) < rk.r + 12) {
+              rocks.splice(i, 1);
+              shield--;
+              shieldEl.textContent = shield;
+              if (shield <= 0) {
+                running = false;
+                ovTitle.textContent = 'Hull Breached';
+                ovSub.textContent = `Score: ${score} · Best: ${best}`;
+                startBtn.textContent = 'Fly Again';
+                overlay.classList.remove('hidden');
+              }
+            } else if (rk.x < -rk.r) {
+              rocks.splice(i, 1);
+              score += 5;
+              scoreEl.textContent = score;
+            }
+          }
+        }
+
+        ctx.fillStyle = '#070c17';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = 'rgba(148,163,184,0.35)';
+        stars.forEach((st) => {
+          st.x -= st.s * 0.5;
+          if (st.x < 0) st.x = canvas.width;
+          ctx.fillRect(st.x, st.y, st.s, st.s);
+        });
+
+        ctx.fillStyle = '#38bdf8';
+        bullets.forEach((b) => {
+          ctx.fillRect(b.x - 5, b.y - 2, 10, 4);
+        });
+
+        rocks.forEach((rk) => {
+          ctx.fillStyle = rk.hp > 1 ? '#64748b' : '#475569';
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.moveTo(ship.x + 18, ship.y);
+        ctx.lineTo(ship.x - 14, ship.y - 11);
+        ctx.lineTo(ship.x - 8, ship.y);
+        ctx.lineTo(ship.x - 14, ship.y + 11);
+        ctx.closePath();
+        ctx.fill();
+
+        requestAnimationFrame(update);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const k = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+        keys[k] = true;
+      });
+      document.addEventListener('keyup', (e) => {
+        keys[e.key.toLowerCase()] = false;
+      });
+
+      startBtn.addEventListener('click', startGame);
+      restartBtn.addEventListener('click', startGame);
+      requestAnimationFrame(update);
+    </script>
+  </body>
+</html>
