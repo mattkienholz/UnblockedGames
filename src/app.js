@@ -413,14 +413,10 @@ function renderCatalog() {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     const plays = state.playCounts[game.id] || 0;
-    const hasIframe = Boolean(extractSafeIframeSrc(game.iframe));
-    if (!hasIframe) {
-      meta.textContent = `${game.category} · ${game.controls} · Coming Soon`;
-    } else if (plays > 0) {
-      meta.textContent = `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`;
-    } else {
-      meta.textContent = `${game.category} · ${game.controls}`;
-    }
+    meta.textContent =
+      plays > 0
+        ? `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`
+        : `${game.category} · ${game.controls}`;
 
     const desc = document.createElement('p');
     desc.className = 'card-description';
@@ -431,9 +427,8 @@ function renderCatalog() {
 
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
-    playBtn.className = hasIframe ? 'btn-primary card-play-btn' : 'btn-secondary card-play-btn';
-    playBtn.textContent =
-      state.activeGameId === game.id ? 'Selected' : hasIframe ? 'Play' : 'Coming Soon';
+    playBtn.className = 'btn-primary card-play-btn';
+    playBtn.textContent = state.activeGameId === game.id ? 'Playing' : 'Play';
     playBtn.addEventListener('click', () => launchGame(game.id));
 
     const favBtn = document.createElement('button');
@@ -485,65 +480,18 @@ function updatePlayerFavoriteButton() {
   els.playerFavBtn.textContent = isFav ? 'Saved' : 'Save Favorite';
 }
 
-function renderComingSoonStage(game) {
-  if (!els.playerStage) {
-    return;
-  }
-
-  const box = document.createElement('div');
-  box.className = 'player-empty';
-
-  const kicker = document.createElement('p');
-  kicker.className = 'player-empty-kicker';
-  kicker.textContent = `${game.category} · ${game.controls}`;
-
-  const heading = document.createElement('h3');
-  heading.className = 'player-empty-title';
-  heading.textContent = 'Coming Soon / Add Iframe Link';
-
-  const copy = document.createElement('p');
-  copy.className = 'player-empty-copy';
-  copy.textContent = `${game.title} does not have an iframe source configured in games.json yet. Paste an embed URL or <iframe> snippet to play it immediately.`;
-
-  const actions = document.createElement('div');
-  actions.className = 'player-empty-actions';
-
-  const addLinkBtn = document.createElement('button');
-  addLinkBtn.type = 'button';
-  addLinkBtn.className = 'btn-primary';
-  addLinkBtn.textContent = 'Add Iframe Link';
-  addLinkBtn.addEventListener('click', () => openAddModal(game));
-
-  const closeStageBtn = document.createElement('button');
-  closeStageBtn.type = 'button';
-  closeStageBtn.className = 'btn-secondary';
-  closeStageBtn.textContent = 'Back to Library';
-  closeStageBtn.addEventListener('click', closePlayer);
-
-  actions.appendChild(addLinkBtn);
-  actions.appendChild(closeStageBtn);
-
-  box.appendChild(kicker);
-  box.appendChild(heading);
-  box.appendChild(copy);
-  box.appendChild(actions);
-
-  els.playerStage.innerHTML = '';
-  els.playerStage.appendChild(box);
-}
-
 function mountGameIntoStage(game) {
   if (!els.playerStage) {
     return;
   }
 
+  els.playerStage.innerHTML = '';
+
   const iframe = createIframeElement(game);
   if (!iframe) {
-    renderComingSoonStage(game);
     return;
   }
 
-  els.playerStage.innerHTML = '';
   els.playerStage.appendChild(iframe);
   iframe.addEventListener('load', () => {
     try {
