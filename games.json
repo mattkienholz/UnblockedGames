@@ -70,5 +70,383 @@
     "description": "Flip geometric signal cards and clear every matching pair in as few moves as possible.",
     "thumbnail": "",
     "iframe": "<iframe src=\"./games/memory-match.html\" title=\"Signal Match\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "sky-hop",
+    "title": "Sky Hop",
+    "category": "Arcade",
+    "controls": "Arrow Keys / A & D",
+    "description": "Bounce upward across moving sky platforms and grab spring boosts before falling off screen.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "neon-maze",
+    "title": "Neon Maze",
+    "category": "Puzzle",
+    "controls": "Arrow Keys / WASD",
+    "description": "Navigate procedural labyrinth corridors against the clock to reach the exit portal.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "turbo-drift",
+    "title": "Turbo Drift",
+    "category": "Action",
+    "controls": "WASD / Space Brake",
+    "description": "Chain tight corner drifts around hairpin circuits while dodging traffic cones and rivals.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "checkers-club",
+    "title": "Checkers Club",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Jump opponent pieces across an 8x8 board and crown kings in classic tabletop play.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "pixel-flappy",
+    "title": "Pixel Flappy",
+    "category": "Arcade",
+    "controls": "Space / Click",
+    "description": "Time crisp altitude taps to thread through narrow vertical pipe gaps without clipping.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "sudoku-grid",
+    "title": "Sudoku Grid",
+    "category": "Puzzle",
+    "controls": "Mouse / Number Keys",
+    "description": "Fill every row, column, and 3x3 box with digits 1 through 9 using clean logic.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "laser-defender",
+    "title": "Laser Defender",
+    "category": "Action",
+    "controls": "Mouse Aim / Click",
+    "description": "Hold the orbital defense line by intercepting descending drone formations with twin cannons.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "solitaire-deck",
+    "title": "Solitaire Deck",
+    "category": "Classic",
+    "controls": "Mouse Drag / Click",
+    "description": "Sort shuffled playing cards into four ascending suit foundations with undo support.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "tunnel-rush",
+    "title": "Tunnel Rush",
+    "category": "Arcade",
+    "controls": "Left & Right Arrows",
+    "description": "Roll along a spinning geometric tube and weave past rotating barrier walls at high speed.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "hex-connect",
+    "title": "Hex Connect",
+    "category": "Puzzle",
+    "controls": "Mouse / Drag",
+    "description": "Link matching colored nodes across a hexagonal grid without crossing active paths.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "shadow-ninja",
+    "title": "Shadow Ninja",
+    "category": "Action",
+    "controls": "WASD / J to Dash",
+    "description": "Wall-jump between tower shafts, deflect shurikens, and clear stealth rooftops.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "chess-arena",
+    "title": "Chess Arena",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Play full standard chess rules with legal move highlights and local two-player mode.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "coin-dash",
+    "title": "Coin Dash",
+    "category": "Arcade",
+    "controls": "Arrow Keys / Space",
+    "description": "Sprint across suspended lane tracks collecting gold tokens while leaping over spikes.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "pipe-flow",
+    "title": "Pipe Flow",
+    "category": "Puzzle",
+    "controls": "Click to Rotate",
+    "description": "Rotate elbow and cross conduits to route steady pressure from source valve to drain.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "mech-strike",
+    "title": "Mech Strike",
+    "category": "Action",
+    "controls": "WASD / Mouse Fire",
+    "description": "Pilot an armored walker through wave arenas, upgrading thrusters and pulse rifles.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "tic-tac-pro",
+    "title": "Tic Tac Pro",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Outsmart the board on classic 3x3 or extended 4x4 grids in quick head-to-head rounds.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "orbit-bounce",
+    "title": "Orbit Bounce",
+    "category": "Arcade",
+    "controls": "Space / Tap",
+    "description": "Launch a kinetic orb around circular gravity rings and catch the exact timing window.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "word-vault",
+    "title": "Word Vault",
+    "category": "Puzzle",
+    "controls": "Keyboard / On-Screen",
+    "description": "Uncover hidden five-letter words in six guesses using letter placement clues.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "cyber-run",
+    "title": "Cyber Run",
+    "category": "Action",
+    "controls": "Up & Down / Space",
+    "description": "Vault over security drones and slide under laser gates across endless neon rooftops.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "domino-line",
+    "title": "Domino Line",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Match open pip ends and empty your tile rack before opponents block the chain.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "fruit-slice",
+    "title": "Fruit Slice",
+    "category": "Arcade",
+    "controls": "Mouse Swipe / Touch",
+    "description": "Arc clean blade swipes across tossed fruit combos while avoiding hidden bombs.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "nonogram-ink",
+    "title": "Nonogram Ink",
+    "category": "Puzzle",
+    "controls": "Click / Right-Click Mark",
+    "description": "Use row and column number clues to shade pixel artwork on crisp logic grids.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "tank-skirmish",
+    "title": "Tank Skirmish",
+    "category": "Action",
+    "controls": "WASD / Mouse Aim",
+    "description": "Ricochet shells off concrete maze walls to knock out rival armored turrets.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "mahjong-pairs",
+    "title": "Mahjong Pairs",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Clear layered bone-style tiles by matching exposed identical symbols on the board.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "gravity-flip",
+    "title": "Gravity Flip",
+    "category": "Arcade",
+    "controls": "Space / Click",
+    "description": "Invert floor and ceiling gravity mid-stride to dodge laser pits across fast sectors.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "mirror-beam",
+    "title": "Mirror Beam",
+    "category": "Puzzle",
+    "controls": "Mouse Drag / Rotate",
+    "description": "Angle prisms and splitters to guide light beams onto every crystal receiver.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "rooftop-sprint",
+    "title": "Rooftop Sprint",
+    "category": "Action",
+    "controls": "W / Up / Space",
+    "description": "Chain parkour vaults across city skylines and hit speed pads before the timer expires.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "backgammon-table",
+    "title": "Backgammon Table",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Roll twin dice, advance checkers around 24 points, and bear off your home board.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "star-pinball",
+    "title": "Star Pinball",
+    "category": "Arcade",
+    "controls": "Left & Right Shift / Arrows",
+    "description": "Keep the steel sphere alive across bumpers, ramps, and multipliers on a cosmic table.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "color-sort",
+    "title": "Color Sort",
+    "category": "Puzzle",
+    "controls": "Mouse / Tap",
+    "description": "Pour layered liquid tubes back and forth until every vial holds one pure shade.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "bunker-siege",
+    "title": "Bunker Siege",
+    "category": "Action",
+    "controls": "Mouse Aim / 1-3 Weapons",
+    "description": "Fortify your forward trench and hold back escalating armored convoys across waves.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "hearts-table",
+    "title": "Hearts Table",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Pass three cards, dodge penalty hearts, and time the Queen of Spades in four-hand play.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "stack-tower",
+    "title": "Stack Tower",
+    "category": "Arcade",
+    "controls": "Space / Click",
+    "description": "Drop sliding slabs with millimeter precision to build the tallest skyscraper possible.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "tangent-loop",
+    "title": "Tangent Loop",
+    "category": "Puzzle",
+    "controls": "Click to Rotate",
+    "description": "Spin curved line segments until every circuit forms a single closed loop.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "glider-escape",
+    "title": "Glider Escape",
+    "category": "Action",
+    "controls": "Arrow Keys / Space",
+    "description": "Ride canyon thermals through tight rock arches and dodge storm turbulence.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "reversi-board",
+    "title": "Reversi Board",
+    "category": "Classic",
+    "controls": "Mouse / Tap",
+    "description": "Flank opponent discs along rows and diagonals to flip the majority of the 8x8 grid.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "beat-tap",
+    "title": "Beat Tap",
+    "category": "Arcade",
+    "controls": "D F J K Keys",
+    "description": "Hit four-lane rhythm notes cleanly on the beat line to build high streak multipliers.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "bridge-builder",
+    "title": "Bridge Builder",
+    "category": "Puzzle",
+    "controls": "Mouse Click & Drag",
+    "description": "Anchor steel trusses across river gorges strong enough for heavy freight crossings.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "dune-buggy",
+    "title": "Dune Buggy",
+    "category": "Action",
+    "controls": "Arrow Keys / Space Boost",
+    "description": "Balance mid-air flips over desert dunes and land smooth wheels for turbo speed.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "connect-four",
+    "title": "Connect Four",
+    "category": "Classic",
+    "controls": "Mouse / 1-7 Keys",
+    "description": "Drop colored discs into vertical columns to line up four in a row before your rival.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "ice-slide",
+    "title": "Ice Slide",
+    "category": "Puzzle",
+    "controls": "Arrow Keys / WASD",
+    "description": "Glide across frictionless frozen tiles, stopping only on boulders, to reach the goal.",
+    "thumbnail": "",
+    "iframe": ""
+  },
+  {
+    "id": "rocket-climb",
+    "title": "Rocket Climb",
+    "category": "Arcade",
+    "controls": "Left / Right / Up",
+    "description": "Thread thrusters through narrow orbital debris rings while managing fuel canisters.",
+    "thumbnail": "",
+    "iframe": ""
   }
 ]

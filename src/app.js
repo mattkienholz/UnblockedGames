@@ -3,11 +3,13 @@ const STORAGE_KEYS = {
   recent: 'pocketarcade_recent_v1',
   plays: 'pocketarcade_plays_v1',
   customGames: 'pocketarcade_custom_games_v1',
+  iframeOverrides: 'pocketarcade_iframe_overrides_v1',
 };
 
 const state = {
   baseGames: [],
   customGames: [],
+  iframeOverrides: {},
   favorites: new Set(),
   recentIds: [],
   playCounts: {},
@@ -16,6 +18,7 @@ const state = {
   searchQuery: '',
   sortBy: 'featured',
   activeGameId: null,
+  editingGameId: null,
   isLoading: true,
   loadError: '',
 };
@@ -95,10 +98,17 @@ function hydrateLocalState() {
 
   const custom = readStorageJson(STORAGE_KEYS.customGames, []);
   state.customGames = Array.isArray(custom) ? custom : [];
+
+  const overrides = readStorageJson(STORAGE_KEYS.iframeOverrides, {});
+  state.iframeOverrides = overrides && typeof overrides === 'object' ? overrides : {};
 }
 
 function getAllGames() {
-  return [...state.baseGames, ...state.customGames];
+  const mergedBase = state.baseGames.map((game) => {
+    const override = state.iframeOverrides[game.id];
+    return override ? { ...game, ...override } : game;
+  });
+  return [...mergedBase, ...state.customGames];
 }
 
 function getGameById(id) {
@@ -201,13 +211,47 @@ function createCustomSvgThumbnail(game) {
     return wrapper;
   }
 
+  if (game.category === 'Arcade') {
+    wrapper.innerHTML = `
+      <svg viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+        <rect x="24" y="24" width="192" height="112" rx="10" fill="#0b1120" stroke="#334155" stroke-width="2" />
+        <polygon points="88,48 156,80 88,112" fill="#10b981" fill-opacity="0.22" stroke="#10b981" stroke-width="2" stroke-linejoin="round" />
+        <circle cx="176" cy="52" r="6" fill="#34d399" fill-opacity="0.5" />
+      </svg>
+    `;
+    return wrapper;
+  }
+
+  if (game.category === 'Puzzle') {
+    wrapper.innerHTML = `
+      <svg viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+        <rect x="24" y="24" width="192" height="112" rx="10" fill="#0b1120" stroke="#334155" stroke-width="2" />
+        <rect x="74" y="42" width="40" height="34" rx="5" fill="#38bdf8" fill-opacity="0.22" stroke="#38bdf8" stroke-width="1.8" />
+        <rect x="126" y="42" width="40" height="34" rx="5" fill="#1b2742" stroke="#475569" stroke-width="1.8" />
+        <rect x="74" y="84" width="40" height="34" rx="5" fill="#1b2742" stroke="#475569" stroke-width="1.8" />
+        <rect x="126" y="84" width="40" height="34" rx="5" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="1.8" />
+      </svg>
+    `;
+    return wrapper;
+  }
+
+  if (game.category === 'Action') {
+    wrapper.innerHTML = `
+      <svg viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
+        <rect x="24" y="24" width="192" height="112" rx="10" fill="#0b1120" stroke="#334155" stroke-width="2" />
+        <polygon points="120,40 154,108 120,92 86,108" fill="#f59e0b" fill-opacity="0.22" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round" />
+        <circle cx="120" cy="76" r="28" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="4 4" />
+      </svg>
+    `;
+    return wrapper;
+  }
+
   wrapper.innerHTML = `
     <svg viewBox="0 0 240 160" width="100%" height="100%" aria-hidden="true">
       <rect x="24" y="24" width="192" height="112" rx="10" fill="#0b1120" stroke="#334155" stroke-width="2" />
-      <rect x="44" y="46" width="56" height="36" rx="4" fill="#10b981" fill-opacity="0.25" stroke="#10b981" stroke-width="1.5" />
-      <line x1="116" y1="54" x2="192" y2="54" stroke="#475569" stroke-width="4" stroke-linecap="round" />
-      <line x1="116" y1="70" x2="172" y2="70" stroke="#334155" stroke-width="4" stroke-linecap="round" />
-      <line x1="44" y1="106" x2="192" y2="106" stroke="#1e293b" stroke-width="4" stroke-linecap="round" />
+      <rect x="52" y="44" width="56" height="72" rx="6" fill="#1b2742" stroke="#64748b" stroke-width="1.8" />
+      <rect x="132" y="44" width="56" height="72" rx="6" fill="#10b981" fill-opacity="0.2" stroke="#10b981" stroke-width="1.8" />
+      <circle cx="160" cy="80" r="10" fill="none" stroke="#10b981" stroke-width="2" />
     </svg>
   `;
   return wrapper;
@@ -369,10 +413,14 @@ function renderCatalog() {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     const plays = state.playCounts[game.id] || 0;
-    meta.textContent =
-      plays > 0
-        ? `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`
-        : `${game.category} · ${game.controls}`;
+    const hasIframe = Boolean(extractSafeIframeSrc(game.iframe));
+    if (!hasIframe) {
+      meta.textContent = `${game.category} · ${game.controls} · Coming Soon`;
+    } else if (plays > 0) {
+      meta.textContent = `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`;
+    } else {
+      meta.textContent = `${game.category} · ${game.controls}`;
+    }
 
     const desc = document.createElement('p');
     desc.className = 'card-description';
@@ -383,8 +431,9 @@ function renderCatalog() {
 
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
-    playBtn.className = 'btn-primary card-play-btn';
-    playBtn.textContent = state.activeGameId === game.id ? 'Playing' : 'Play';
+    playBtn.className = hasIframe ? 'btn-primary card-play-btn' : 'btn-secondary card-play-btn';
+    playBtn.textContent =
+      state.activeGameId === game.id ? 'Selected' : hasIframe ? 'Play' : 'Coming Soon';
     playBtn.addEventListener('click', () => launchGame(game.id));
 
     const favBtn = document.createElement('button');
@@ -436,23 +485,91 @@ function updatePlayerFavoriteButton() {
   els.playerFavBtn.textContent = isFav ? 'Saved' : 'Save Favorite';
 }
 
+function renderComingSoonStage(game) {
+  if (!els.playerStage) {
+    return;
+  }
+
+  const box = document.createElement('div');
+  box.className = 'player-empty';
+
+  const kicker = document.createElement('p');
+  kicker.className = 'player-empty-kicker';
+  kicker.textContent = `${game.category} · ${game.controls}`;
+
+  const heading = document.createElement('h3');
+  heading.className = 'player-empty-title';
+  heading.textContent = 'Coming Soon / Add Iframe Link';
+
+  const copy = document.createElement('p');
+  copy.className = 'player-empty-copy';
+  copy.textContent = `${game.title} does not have an iframe source configured in games.json yet. Paste an embed URL or <iframe> snippet to play it immediately.`;
+
+  const actions = document.createElement('div');
+  actions.className = 'player-empty-actions';
+
+  const addLinkBtn = document.createElement('button');
+  addLinkBtn.type = 'button';
+  addLinkBtn.className = 'btn-primary';
+  addLinkBtn.textContent = 'Add Iframe Link';
+  addLinkBtn.addEventListener('click', () => openAddModal(game));
+
+  const closeStageBtn = document.createElement('button');
+  closeStageBtn.type = 'button';
+  closeStageBtn.className = 'btn-secondary';
+  closeStageBtn.textContent = 'Back to Library';
+  closeStageBtn.addEventListener('click', closePlayer);
+
+  actions.appendChild(addLinkBtn);
+  actions.appendChild(closeStageBtn);
+
+  box.appendChild(kicker);
+  box.appendChild(heading);
+  box.appendChild(copy);
+  box.appendChild(actions);
+
+  els.playerStage.innerHTML = '';
+  els.playerStage.appendChild(box);
+}
+
+function mountGameIntoStage(game) {
+  if (!els.playerStage) {
+    return;
+  }
+
+  const iframe = createIframeElement(game);
+  if (!iframe) {
+    renderComingSoonStage(game);
+    return;
+  }
+
+  els.playerStage.innerHTML = '';
+  els.playerStage.appendChild(iframe);
+  iframe.addEventListener('load', () => {
+    try {
+      iframe.focus();
+    } catch {
+      // Ignore cross-origin focus restrictions
+    }
+  });
+}
+
 function launchGame(gameId) {
   const game = getGameById(gameId);
   if (!game || !els.playerSection || !els.playerStage) {
     return;
   }
 
-  const iframe = createIframeElement(game);
-  if (!iframe) {
-    return;
-  }
-
+  const hasIframe = Boolean(extractSafeIframeSrc(game.iframe));
   state.activeGameId = game.id;
-  state.recentIds = [game.id, ...state.recentIds.filter((id) => id !== game.id)].slice(0, 12);
-  writeStorageJson(STORAGE_KEYS.recent, state.recentIds);
 
-  state.playCounts[game.id] = (state.playCounts[game.id] || 0) + 1;
-  writeStorageJson(STORAGE_KEYS.plays, state.playCounts);
+  if (hasIframe) {
+    state.recentIds = [game.id, ...state.recentIds.filter((id) => id !== game.id)].slice(0, 12);
+    writeStorageJson(STORAGE_KEYS.recent, state.recentIds);
+
+    state.playCounts[game.id] = (state.playCounts[game.id] || 0) + 1;
+    writeStorageJson(STORAGE_KEYS.plays, state.playCounts);
+  }
 
   if (els.playerTitle) {
     els.playerTitle.textContent = game.title;
@@ -464,20 +581,12 @@ function launchGame(gameId) {
     els.playerDescription.textContent = game.description;
   }
 
-  els.playerStage.innerHTML = '';
-  els.playerStage.appendChild(iframe);
+  mountGameIntoStage(game);
   els.playerSection.classList.remove('is-hidden');
   updatePlayerFavoriteButton();
   renderCatalog();
 
   els.playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  iframe.addEventListener('load', () => {
-    try {
-      iframe.focus();
-    } catch {
-      // Ignore cross-origin focus restrictions
-    }
-  });
 }
 
 function closePlayer() {
@@ -498,22 +607,10 @@ function restartActiveGame() {
     return;
   }
   const game = getGameById(state.activeGameId);
-  if (!game || !els.playerStage) {
+  if (!game) {
     return;
   }
-  const iframe = createIframeElement(game);
-  if (!iframe) {
-    return;
-  }
-  els.playerStage.innerHTML = '';
-  els.playerStage.appendChild(iframe);
-  iframe.addEventListener('load', () => {
-    try {
-      iframe.focus();
-    } catch {
-      // Ignore cross-origin focus restrictions
-    }
-  });
+  mountGameIntoStage(game);
 }
 
 function toggleFullscreen() {
@@ -564,16 +661,34 @@ function setActiveCategory(category) {
   }
 }
 
-function openAddModal() {
+function openAddModal(prefillGame = null) {
   if (!els.addModal) {
     return;
   }
   els.addFormError?.classList.add('is-hidden');
+
+  if (prefillGame) {
+    state.editingGameId = prefillGame.id;
+    if (els.gameTitleInput) els.gameTitleInput.value = prefillGame.title || '';
+    if (els.gameCategoryInput) els.gameCategoryInput.value = prefillGame.category || 'Arcade';
+    if (els.gameControlsInput) els.gameControlsInput.value = prefillGame.controls || 'Keyboard / Mouse';
+    if (els.gameDescInput) els.gameDescInput.value = prefillGame.description || '';
+    if (els.gameIframeInput) els.gameIframeInput.value = prefillGame.iframe || '';
+  } else {
+    state.editingGameId = null;
+    els.addGameForm?.reset();
+  }
+
   els.addModal.classList.remove('is-hidden');
-  els.gameTitleInput?.focus();
+  if (prefillGame) {
+    els.gameIframeInput?.focus();
+  } else {
+    els.gameTitleInput?.focus();
+  }
 }
 
 function closeAddModal() {
+  state.editingGameId = null;
   els.addModal?.classList.add('is-hidden');
   els.addGameForm?.reset();
 }
@@ -586,7 +701,7 @@ function buildExportableJson() {
     controls,
     description,
     thumbnail: thumbnail || '',
-    iframe,
+    iframe: iframe || '',
   }));
   return JSON.stringify(cleanGames, null, 2);
 }
@@ -625,6 +740,26 @@ function handleAddGameSubmit(event) {
   }
 
   const normalizedIframe = `<iframe src="${safeSrc}" title="${title.replace(/"/g, '&quot;')}" loading="lazy" allowfullscreen></iframe>`;
+
+  if (state.editingGameId) {
+    const existingBase = state.baseGames.find((g) => g.id === state.editingGameId);
+    if (existingBase) {
+      state.iframeOverrides[existingBase.id] = {
+        title,
+        category,
+        controls,
+        description,
+        iframe: normalizedIframe,
+      };
+      writeStorageJson(STORAGE_KEYS.iframeOverrides, state.iframeOverrides);
+      const updatedId = existingBase.id;
+      closeAddModal();
+      renderCatalog();
+      launchGame(updatedId);
+      return;
+    }
+  }
+
   const slug = title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -705,7 +840,9 @@ function wireEvents() {
     if (all.length === 0) {
       return;
     }
-    const pool = all.length > 1 ? all.filter((g) => g.id !== state.activeGameId) : all;
+    const playable = all.filter((g) => Boolean(extractSafeIframeSrc(g.iframe)));
+    const source = playable.length > 0 ? playable : all;
+    const pool = source.length > 1 ? source.filter((g) => g.id !== state.activeGameId) : source;
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (pick) {
       launchGame(pick.id);
@@ -736,7 +873,7 @@ function wireEvents() {
   els.playerFullscreenBtn?.addEventListener('click', toggleFullscreen);
   els.playerCloseBtn?.addEventListener('click', closePlayer);
 
-  els.footerAddBtn?.addEventListener('click', openAddModal);
+  els.footerAddBtn?.addEventListener('click', () => openAddModal());
   els.addModalClose?.addEventListener('click', closeAddModal);
   els.addCancelBtn?.addEventListener('click', closeAddModal);
   els.addGameForm?.addEventListener('submit', handleAddGameSubmit);
@@ -815,7 +952,7 @@ async function init() {
     if (!Array.isArray(data)) {
       throw new Error('Invalid games.json array');
     }
-    state.baseGames = data.filter((item) => item && item.id && item.title && extractSafeIframeSrc(item.iframe));
+    state.baseGames = data.filter((item) => item && item.id && item.title);
     state.isLoading = false;
     state.loadError = '';
   } catch {
