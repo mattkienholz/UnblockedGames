@@ -107,7 +107,7 @@ function getGameById(id) {
 
 /**
  * Parses an HTML <iframe> string from games.json or a direct URL into a safe src string.
- * Only allows relative paths starting with "/" or http/https URLs.
+ * Allows relative paths starting with "./" or "/" (not "//"), or http/https URLs.
  */
 function extractSafeIframeSrc(iframeOrUrl) {
   const trimmed = String(iframeOrUrl || '').trim();
@@ -133,7 +133,7 @@ function extractSafeIframeSrc(iframeOrUrl) {
     return null;
   }
 
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+  if (candidate.startsWith('./') || (candidate.startsWith('/') && !candidate.startsWith('//'))) {
     return candidate;
   }
 
@@ -619,7 +619,7 @@ function handleAddGameSubmit(event) {
   const safeSrc = extractSafeIframeSrc(rawIframe);
   if (!title || !safeSrc) {
     els.addFormError.textContent =
-      'Please enter a game title and a valid <iframe> tag or https:// / /games/ URL.';
+      'Please enter a game title and a valid <iframe> tag or https:// / ./games/ URL.';
     els.addFormError.classList.remove('is-hidden');
     return;
   }
@@ -807,7 +807,7 @@ async function init() {
   renderCatalog();
 
   try {
-    const response = await fetch('/games.json');
+    const response = await fetch('./games.json');
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
