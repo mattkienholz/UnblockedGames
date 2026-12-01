@@ -18,13 +18,13 @@
     "iframe": "<iframe src=\"./games/repo.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "brick-breaker",
-    "title": "Brick Breaker",
+    "id": "snow-rider",
+    "title": "Snow Rider",
     "category": "Arcade",
-    "controls": "Mouse / Left & Right",
-    "description": "Deflect the energy sphere off your paddle to shatter layered brick formations and chain combos.",
-    "thumbnail": "./src/assets/images/game_cover_breaker_1796078142983.jpg",
-    "iframe": "<iframe src=\"./games/breakout.html\" title=\"Brick Breaker\" loading=\"lazy\" allowfullscreen></iframe>"
+    "controls": "Arrow Keys / WASD",
+    "description": "Steer your sled down snowy mountain slopes, dodge obstacles, and collect gifts.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/htmlviewer.html.html\" title=\"Snow Rider\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "block-drop",
