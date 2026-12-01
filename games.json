@@ -9,13 +9,13 @@
     "iframe": "<iframe src=\"./games/BBCR.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "tile-merge-2048",
-    "title": "Tile Merge 2048",
-    "category": "Puzzle",
-    "controls": "Arrow Keys / Swipe",
-    "description": "Slide matching numbered tiles together to build up to 2048 without filling the board.",
-    "thumbnail": "./src/assets/images/game_cover_merge_1796078142856.jpg",
-    "iframe": "<iframe src=\"./games/2048.html\" title=\"Tile Merge 2048\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "repo",
+    "title": "R.E.P.O.",
+    "category": "Action",
+    "controls": "WASD / Mouse",
+    "description": "Retrieve valuable objects from haunted physics-based environments and extract them safely.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/repo.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "brick-breaker",
