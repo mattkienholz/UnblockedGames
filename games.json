@@ -55,22 +55,22 @@
 
   },
   {
-    "id": "court-pong",
-    "title": "Court Pong",
-    "category": "Classic",
-    "controls": "W & S or Arrow Keys",
-    "description": "Fast-paced table rally against a responsive bot or a local friend to seven points.",
+    "id": "meccha-chameleon",
+    "title": "Meccha Chameleon",
+    "category": "Action",
+    "controls": "Arrow Keys / Space / Mouse",
+    "description": "Swing, grapple, and blend into neon environments using your chameleon tongue and abilities.",
     "thumbnail": "",
-    "iframe": "<iframe src=\"./games/pong.html\" title=\"Court Pong\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/mechachameleon.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "signal-match",
-    "title": "Signal Match",
-    "category": "Puzzle",
-    "controls": "Mouse / Tap",
-    "description": "Flip geometric signal cards and clear every matching pair in as few moves as possible.",
+    "id": "cookie-clicker",
+    "title": "Cookie Clicker",
+    "category": "Classic",
+    "controls": "Mouse / Left-Click",
+    "description": "Click the giant cookie to bake billions of treats, hire grandmas, and build an automated bakery empire.",
     "thumbnail": "",
-    "iframe": "<iframe src=\"./games/memory-match.html\" title=\"Signal Match\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/cookie-clicker.html\" title=\"Cookie Clicker\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "sky-hop",
