@@ -73,13 +73,13 @@
     "iframe": "<iframe src=\"./games/cookie-clicker.html\" title=\"Cookie Clicker\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "sky-hop",
-    "title": "Sky Hop",
-    "category": "Arcade",
-    "controls": "Arrow Keys / A & D",
-    "description": "Bounce upward across moving sky platforms and grab spring boosts before falling off screen.",
+    "id": "caseohs-basics",
+    "title": "CaseOh's Basics in Eating and Fast Food",
+    "category": "Action",
+    "controls": "WASD / Mouse",
+    "description": "Collect fast food items to feed CaseOh's calories before time runs out.",
     "thumbnail": "",
-    "iframe": ""
+    "iframe": "<iframe src=\"./games/caseoh.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "neon-maze",
