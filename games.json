@@ -5,7 +5,7 @@
     "category": "Action",
     "controls": "WASD / Mouse",
     "description": "Collect all seven notebooks and escape the schoolhouse in this Unity WebGL port.",
-    "thumbnail": "thumbnail": "./src/assets/images/baldibasics.jpg",
+    "thumbnail": "./src/assets/images/baldibasics.jpg",
     "iframe": "<iframe src=\"./games/BBCR.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -14,7 +14,7 @@
     "category": "Action",
     "controls": "WASD / Mouse",
     "description": "Retrieve valuable objects from haunted physics-based environments and extract them safely.",
-    "thumbnail": "thumbnail": "./src/assets/images/R.E.P.O.jpg",
+    "thumbnail": "./src/assets/images/R.E.P.O.jpg",
     "iframe": "<iframe src=\"./games/repo.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
