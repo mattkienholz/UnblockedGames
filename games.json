@@ -79,7 +79,7 @@
     "controls": "WASD / Mouse",
     "description": "Collect fast food items to feed CaseOh's calories before time runs out.",
     "thumbnail": "./src/assets/images/caseoh.png",
-    "iframe": "<iframe src=\"./games/caseoh.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/baldi-caseoh/index.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "neon-maze",
