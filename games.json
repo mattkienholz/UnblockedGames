@@ -5,7 +5,7 @@
     "category": "Action",
     "controls": "WASD / Mouse",
     "description": "Collect all seven notebooks and escape the schoolhouse in this Unity WebGL port.",
-    "thumbnail": "",
+    "thumbnail": "thumbnail": "./src/assets/images/baldibasics.jpg",
     "iframe": "<iframe src=\"./games/BBCR.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -14,7 +14,7 @@
     "category": "Action",
     "controls": "WASD / Mouse",
     "description": "Retrieve valuable objects from haunted physics-based environments and extract them safely.",
-    "thumbnail": "",
+    "thumbnail": "thumbnail": "./src/assets/images/R.E.P.O.jpg",
     "iframe": "<iframe src=\"./games/repo.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -23,7 +23,7 @@
     "category": "Arcade",
     "controls": "Arrow Keys / WASD",
     "description": "Steer your sled down snowy mountain slopes, dodge obstacles, and collect gifts.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/SNOWRIDER3D.jpg",
     "iframe": "<iframe src=\"./games/htmlviewer.html.html\" title=\"Snow Rider\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -32,7 +32,7 @@
     "category": "Arcade",
     "controls": "Arrow Keys / WASD",
     "description": "Dash across neon labyrinth walls, collect dots, and dodge traps before the rising tide catches you.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
     "iframe": "<iframe src=\"./games/tombofthemask.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -41,7 +41,7 @@
     "category": "Arcade",
     "controls": "Space / Left-Click Hold",
     "description": "Blast through a secret laboratory with a bullet-powered jetpack, dodge zappers, and collect coins.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/JETPACKJOYRIDE.jpg",
     "iframe": "<iframe src=\"./games/jetpackjoyride.html\" title=\"Jetpack Joyride\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -50,7 +50,7 @@
     "category": "Action",
     "controls": "Arrow Keys / Space to Jump",
     "description": "Leap across buzzsaws, wall-jump through hazard-filled stages, and rescue Bandage Girl in this classic Flash platformer.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/MEATBOY.jpg",
     "iframe": "<iframe src=\"./games/meatboy.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>"
 
   },
@@ -60,7 +60,7 @@
     "category": "Action",
     "controls": "Arrow Keys / Space / Mouse",
     "description": "Swing, grapple, and blend into neon environments using your chameleon tongue and abilities.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/meccha.jpg",
     "iframe": "<iframe src=\"./games/mechachameleon.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -69,7 +69,7 @@
     "category": "Classic",
     "controls": "Mouse / Left-Click",
     "description": "Click the giant cookie to bake billions of treats, hire grandmas, and build an automated bakery empire.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/cookieClicker.jpg",
     "iframe": "<iframe src=\"./games/cookie-clicker.html\" title=\"Cookie Clicker\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -78,7 +78,7 @@
     "category": "Action",
     "controls": "WASD / Mouse",
     "description": "Collect fast food items to feed CaseOh's calories before time runs out.",
-    "thumbnail": "",
+    "thumbnail": "./src/assets/images/caseoh.png",
     "iframe": "<iframe src=\"./games/caseoh.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
