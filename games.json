@@ -1,12 +1,12 @@
 [
   {
-    "id": "grid-viper",
-    "title": "Grid Viper",
-    "category": "Arcade",
-    "controls": "Arrow Keys / WASD",
-    "description": "Steer the emerald serpent across the grid, collect energy cells, and beat your longest streak.",
-    "thumbnail": "./src/assets/images/game_cover_viper_1796078142149.jpg",
-    "iframe": "<iframe src=\"./games/snake.html\" title=\"Grid Viper\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "baldis-basics",
+    "title": "Baldi's Basics Classic Remastered",
+    "category": "Action",
+    "controls": "WASD / Mouse",
+    "description": "Collect all seven notebooks and escape the schoolhouse in this Unity WebGL port.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/baldi.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "tile-merge-2048",
