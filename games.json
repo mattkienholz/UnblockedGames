@@ -36,22 +36,23 @@
     "iframe": "<iframe src=\"./games/tombofthemask.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "mine-grid",
-    "title": "Mine Grid",
-    "category": "Puzzle",
-    "controls": "Click / Right-Click Flag",
-    "description": "Deduce hidden hazards using numeric adjacency clues across three board sizes.",
-    "thumbnail": "./src/assets/images/game_cover_mines_1796078144297.jpg",
-    "iframe": "<iframe src=\"./games/minesweeper.html\" title=\"Mine Grid\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "jetpack-joyride",
+    "title": "Jetpack Joyride",
+    "category": "Arcade",
+    "controls": "Space / Left-Click Hold",
+    "description": "Blast through a secret laboratory with a bullet-powered jetpack, dodge zappers, and collect coins.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/jetpackjoyride.html\" title=\"Jetpack Joyride\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "asteroid-drift",
-    "title": "Asteroid Drift",
+    "id": "meat-boy",
+    "title": "Meat Boy",
     "category": "Action",
-    "controls": "WASD / Space to Fire",
-    "description": "Pilot your interceptor through incoming rock fields, blast hazards, and survive waves.",
-    "thumbnail": "./src/assets/images/game_cover_asteroid_1796078144108.jpg",
-    "iframe": "<iframe src=\"./games/space-dodger.html\" title=\"Asteroid Drift\" loading=\"lazy\" allowfullscreen></iframe>"
+    "controls": "Arrow Keys / Space to Jump",
+    "description": "Leap across buzzsaws, wall-jump through hazard-filled stages, and rescue Bandage Girl in this classic Flash platformer.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/meatboy.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>"
+
   },
   {
     "id": "court-pong",
