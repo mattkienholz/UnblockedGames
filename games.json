@@ -6,7 +6,7 @@
     "controls": "WASD / Mouse",
     "description": "Collect all seven notebooks and escape the schoolhouse in this Unity WebGL port.",
     "thumbnail": "",
-    "iframe": "<iframe src=\"./games/baldi.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/baldis.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "tile-merge-2048",
