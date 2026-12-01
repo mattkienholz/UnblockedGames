@@ -27,13 +27,13 @@
     "iframe": "<iframe src=\"./games/htmlviewer.html.html\" title=\"Snow Rider\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "block-drop",
-    "title": "Block Drop",
-    "category": "Classic",
-    "controls": "Arrows / Space to Drop",
-    "description": "Rotate and stack falling geometric blocks to clear horizontal lines as speed ramps up.",
-    "thumbnail": "./src/assets/images/game_cover_blocks_1796078143541.jpg",
-    "iframe": "<iframe src=\"./games/tetris.html\" title=\"Block Drop\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "tomb-of-the-mask",
+    "title": "Tomb of the Mask",
+    "category": "Arcade",
+    "controls": "Arrow Keys / WASD",
+    "description": "Dash across neon labyrinth walls, collect dots, and dodge traps before the rising tide catches you.",
+    "thumbnail": "",
+    "iframe": "<iframe src=\"./games/tombofthemask.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "mine-grid",
