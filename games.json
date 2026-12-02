@@ -61,7 +61,7 @@
     "controls": "Arrow Keys / Space / Mouse",
     "description": "Swing, grapple, and blend into neon environments using your chameleon tongue and abilities.",
     "thumbnail": "./src/assets/images/meccha.jpg",
-    "iframe": "<iframe src=\"https://github.io\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/mechachameleon/index.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "cookie-clicker",
