@@ -3,22 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mattkienholz library — Unblocked Browser Games</title>
+    <title>mattkienholz library — HTML5 & WebAssembly Showcase</title>
     <meta
       name="description"
-      content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
+      content="An interactive browser games catalog powered by a JSON iframe loader with HTML5 arcade, puzzle, and ported indie games."
     />
-    <meta property="og:title" content="mattkienholz library — Unblocked Browser Games" />
+    <meta property="og:title" content="mattkienholz library — HTML5 & WebAssembly Showcase" />
     <meta
       property="og:description"
-      content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
+      content="An interactive browser games catalog powered by a JSON iframe loader with HTML5 arcade, puzzle, and ported indie games."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./src/styles.css" />
@@ -44,11 +44,69 @@
       <section class="container hero-section" id="hero-section">
         <div class="hero-copy">
           <p class="hero-kicker">Instant Browser Play · No Downloads</p>
-          <h1 class="hero-title">Clean, unblocked games loaded from a single JSON catalog.</h1>
+          <h1 class="hero-title">Clean browser games loaded from a single JSON catalog.</h1>
           <p class="hero-description">
             Every title launches inside an isolated iframe stage with keyboard focus, fullscreen mode,
             and local favorites. Add your own iframe embeds or play the built-in arcade collection.
           </p>
+
+          <div
+            id="memory-warning-banner"
+            role="note"
+            style="
+              background: rgba(245, 158, 11, 0.12);
+              border: 1px solid rgba(245, 158, 11, 0.35);
+              color: #fcd34d;
+              padding: 12px 16px;
+              border-radius: 10px;
+              margin: 16px 0;
+              font-size: 0.9rem;
+              line-height: 1.5;
+              display: flex;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: 12px;
+            "
+          >
+            <div style="flex: 1; min-width: 240px;">
+              <strong>Hardware &amp; Memory Notice:</strong> This library contains large ported indie and 3D WebAssembly games that use significant RAM. A modern laptop or desktop PC with at least <strong>8 GB of RAM</strong> and hardware acceleration enabled is recommended to avoid tab crashes.
+            </div>
+            <button
+              type="button"
+              id="dismiss-memory-warning"
+              style="
+                background: #f59e0b;
+                color: #111827;
+                border: none;
+                border-radius: 6px;
+                padding: 6px 14px;
+                font-weight: 600;
+                font-size: 0.85rem;
+                cursor: pointer;
+                white-space: nowrap;
+              "
+            >
+              Continue
+            </button>
+          </div>
+
+          <script>
+            (function () {
+              const STORAGE_KEY = "mattkienholz_memory_warning_dismissed";
+              const banner = document.getElementById("memory-warning-banner");
+              const btn = document.getElementById("dismiss-memory-warning");
+              if (localStorage.getItem(STORAGE_KEY) === "true" && banner) {
+                banner.style.display = "none";
+              } else if (btn && banner) {
+                btn.addEventListener("click", function () {
+                  localStorage.setItem(STORAGE_KEY, "true");
+                  banner.style.display = "none";
+                });
+              }
+            })();
+          </script>
+
           <div class="hero-cta-row">
             <button type="button" class="btn-primary" id="play-featured-btn">Play Grid Viper</button>
           </div>
@@ -171,109 +229,3 @@
         <div class="footer-actions">
           <button type="button" class="footer-link" id="footer-add-btn">Add Custom Iframe</button>
           <span aria-hidden="true">·</span>
-          <button type="button" class="footer-link" id="footer-json-btn">Export games.json</button>
-          <span aria-hidden="true">·</span>
-          <span class="footer-shortcut">Press / to search</span>
-        </div>
-      </div>
-    </footer>
-
-    <!-- Add Custom Game Modal -->
-    <div class="modal-backdrop is-hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-      <div class="modal-panel">
-        <div class="modal-header">
-          <h2 class="modal-title" id="add-modal-title">Add Game Iframe</h2>
-          <button type="button" class="btn-ghost" id="add-modal-close" aria-label="Close modal">Close</button>
-        </div>
-        <form id="add-game-form" class="modal-form">
-          <div class="form-row">
-            <label for="game-title-input" class="form-label">Game Title</label>
-            <input
-              type="text"
-              id="game-title-input"
-              class="form-input"
-              placeholder="e.g. Slope Run"
-              required
-              maxlength="48"
-            />
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-row">
-              <label for="game-category-input" class="form-label">Category</label>
-              <select id="game-category-input" class="form-input">
-                <option value="Arcade">Arcade</option>
-                <option value="Puzzle">Puzzle</option>
-                <option value="Action">Action</option>
-                <option value="Classic">Classic</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="game-controls-input" class="form-label">Controls</label>
-              <input
-                type="text"
-                id="game-controls-input"
-                class="form-input"
-                placeholder="e.g. Arrow Keys / Mouse"
-                value="Keyboard / Mouse"
-                maxlength="32"
-              />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <label for="game-iframe-input" class="form-label">Iframe HTML or Game URL</label>
-            <textarea
-              id="game-iframe-input"
-              class="form-textarea"
-              rows="3"
-              placeholder='<iframe src="https://example.com/game/" allowfullscreen></iframe>'
-              required
-            ></textarea>
-            <p class="form-help">
-              Paste a full &lt;iframe&gt; tag from games.json or a direct https:// or ./games/ URL.
-            </p>
-          </div>
-
-          <div class="form-row">
-            <label for="game-desc-input" class="form-label">Short Description</label>
-            <input
-              type="text"
-              id="game-desc-input"
-              class="form-input"
-              placeholder="One-line summary of the game"
-              maxlength="120"
-            />
-          </div>
-
-          <p class="form-error is-hidden" id="add-form-error" role="alert"></p>
-
-          <div class="modal-actions">
-            <button type="button" class="btn-secondary" id="add-cancel-btn">Cancel</button>
-            <button type="submit" class="btn-primary">Save to Library</button>
-          </div>
-        </form>
-      </div>
-    </div>
-
-    <!-- Inspect / Export games.json Modal -->
-    <div class="modal-backdrop is-hidden" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
-      <div class="modal-panel modal-panel-wide">
-        <div class="modal-header">
-          <div>
-            <h2 class="modal-title" id="json-modal-title">games.json Catalog</h2>
-            <p class="modal-subtitle">Each game entry stores its embeddable &lt;iframe&gt; markup.</p>
-          </div>
-          <button type="button" class="btn-ghost" id="json-modal-close" aria-label="Close modal">Close</button>
-        </div>
-        <pre class="json-preview" id="json-preview-code"></pre>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="copy-json-btn">Copy JSON</button>
-          <button type="button" class="btn-primary" id="download-json-btn">Download games.json</button>
-        </div>
-      </div>
-    </div>
-
-    <script type="module" src="./src/app.js"></script>
-  </body>
-</html>
