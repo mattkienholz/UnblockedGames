@@ -15,7 +15,7 @@
     "controls": "WASD / Mouse",
     "description": "Retrieve valuable objects from haunted physics-based environments and extract them safely.",
     "thumbnail": "./src/assets/images/R.E.P.O.jpg",
-    "iframe": "<iframe src=\"./games/index.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/repo/index.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "snow-rider",
