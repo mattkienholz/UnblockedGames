@@ -2,7 +2,6 @@
 <html lang="en-us">
 
 <head>
-    <base href="https://cdn.jsdelivr.net/gh/genizy/web-port@main/baldi-remaster/">
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity WebGL Player | Baldi's Basics Classic Remastered</title>
@@ -18,6 +17,18 @@
             background: #231F20;
         }
 
+        #loading-text {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            width: 100%;
+            color: white;
+            font-size: 48px;
+            font-family: cursive;
+            text-align: center;
+            z-index: 10;
+        }
+
         #unity-canvas {
             width: 100%;
             height: 100%;
@@ -27,7 +38,7 @@
 </head>
 
 <body>
-    <div id="loading-text" style="color: white; font-size: 48px; font-family: cursive; text-align: center; margin-top: 20px;"> LOADING... </div>
+    <div id="loading-text">LOADING...</div>
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <script src="Build/WebGL.loader.js"></script>
     <script>
@@ -54,9 +65,7 @@
         }
         async function getSize(url) {
             try {
-                const res = await fetch(url, {
-                    method: "HEAD"
-                });
+                const res = await fetch(url, { method: "HEAD" });
                 return parseInt(res.headers.get("Content-Length") || "0", 10);
             } catch {
                 return 0;
@@ -64,22 +73,24 @@
         }
         async function fetchWithProgress(url) {
             const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error("Missing file: " + url);
+            }
             const reader = response.body.getReader();
             let chunks = [];
             let received = 0;
             while (true) {
-                const {
-                    done,
-                    value
-                } = await reader.read();
+                const { done, value } = await reader.read();
                 if (done) break;
                 received += value.length;
                 loadedBytes += value.length;
                 chunks.push(value);
                 const doneText = formatSize(loadedBytes);
                 const totalText = formatSize(totalBytes);
-                const percent = totalBytes > 0 ? ((loadedBytes / totalBytes) * 100).toFixed(1) : "?";
-                loadingText.textContent = `LOADING... ${doneText} / ${totalText} (${percent}%)`;
+                const percent = totalBytes > 0 ? ((loadedBytes / totalBytes) * 100).toFixed(1) : "";
+                loadingText.textContent = percent
+                    ? `LOADING... ${doneText} / ${totalText} (${percent}%)`
+                    : `LOADING... ${doneText}`;
             }
             let fullBuffer = new Uint8Array(received);
             let offset = 0;
@@ -102,26 +113,31 @@
             return parts;
         }
         (async () => {
-            const dataParts = getParts("Build/WebGL.data", 3);
-            const wasmParts = getParts("Build/WebGL.wasm", 3);
-            const allParts = [...dataParts, ...wasmParts];
-            const sizes = await Promise.all(allParts.map(getSize));
-            totalBytes = sizes.reduce((a, b) => a + b, 0);
-            const [dataUrl, wasmUrl] = await Promise.all([
-                mergeFiles(dataParts),
-                mergeFiles(wasmParts)
-            ]);
-            createUnityInstance(document.querySelector("#unity-canvas"), {
-                dataUrl: dataUrl,
-                frameworkUrl: "Build/WebGL.framework.js",
-                codeUrl: wasmUrl,
-                streamingAssetsUrl: "StreamingAssets",
-                companyName: "Basically Games",
-                productName: "Baldi's Basics Classic Remastered",
-                productVersion: "1.1",
-            }).then(() => {
+            try {
+                const dataParts = getParts("Build/WebGL.data", 3);
+                const wasmParts = getParts("Build/WebGL.wasm", 3);
+                const allParts = [...dataParts, ...wasmParts];
+                const sizes = await Promise.all(allParts.map(getSize));
+                totalBytes = sizes.reduce((a, b) => a + b, 0);
+                const [dataUrl, wasmUrl] = await Promise.all([
+                    mergeFiles(dataParts),
+                    mergeFiles(wasmParts)
+                ]);
+                loadingText.textContent = "STARTING ENGINE...";
+                await createUnityInstance(document.querySelector("#unity-canvas"), {
+                    dataUrl: dataUrl,
+                    frameworkUrl: "Build/WebGL.framework.js",
+                    codeUrl: wasmUrl,
+                    streamingAssetsUrl: "StreamingAssets",
+                    companyName: "Basically Games",
+                    productName: "Baldi's Basics Classic Remastered",
+                    productVersion: "1.1",
+                });
                 loadingText.remove();
-            });
+            } catch (err) {
+                loadingText.style.fontSize = "24px";
+                loadingText.textContent = "Error: " + err.message;
+            }
         })();
     </script>
 </body>
