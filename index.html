@@ -1,231 +1,91 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>mattkienholz library — HTML5 & WebAssembly Showcase</title>
-    <meta
-      name="description"
-      content="An interactive browser games catalog powered by a JSON iframe loader with HTML5 arcade, puzzle, and ported indie games."
-    />
-    <meta property="og:title" content="mattkienholz library — HTML5 & WebAssembly Showcase" />
-    <meta
-      property="og:description"
-      content="An interactive browser games catalog powered by a JSON iframe loader with HTML5 arcade, puzzle, and ported indie games."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://googleapis.com" />
-    <link rel="preconnect" href="https://gstatic.com" crossorigin />
-    <link
-      href="https://googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./src/styles.css" />
-  </head>
-  <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="#top" class="brand-wordmark" id="brand-home">mattkienholz library</a>
-
-        <nav class="site-nav" aria-label="Primary navigation">
-          <button type="button" class="nav-link is-active" data-nav="all">All Games</button>
-          <button type="button" class="nav-link" data-nav="favorites">Favorites</button>
-          <button type="button" class="nav-link" data-nav="recent">Recent</button>
-        </nav>
-
-        <div class="header-actions">
-          <button type="button" class="btn-primary" id="random-game-btn">Random Game</button>
-        </div>
+    <!-- Hardware & Memory Notice Popup -->
+    <div
+      id="memory-warning-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="memory-warning-title"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(9, 13, 22, 0.85);
+        backdrop-filter: blur(6px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      "
+    >
+      <div
+        style="
+          background: #111827;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 16px;
+          max-width: 460px;
+          width: 100%;
+          padding: 28px;
+          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+          color: #f9fafb;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        "
+      >
+        <p
+          style="
+            color: #fbbf24;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin: 0 0 8px 0;
+          "
+        >
+          Performance Notice
+        </p>
+        <h2
+          id="memory-warning-title"
+          style="
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin: 0 0 12px 0;
+            color: #ffffff;
+          "
+        >
+          High Memory Usage Warning
+        </h2>
+        <p
+          style="
+            color: #9ca3af;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 0 0 22px 0;
+          "
+        >
+          This library includes large ported indie and 3D WebAssembly games that can take up a lot of memory. A better laptop or desktop computer (at least <strong style="color: #e5e7eb;">8 GB of RAM</strong>) is recommended for smooth play without tab crashes.
+        </p>
+        <button
+          type="button"
+          id="memory-warning-continue"
+          class="btn-primary"
+          style="width: 100%; justify-content: center; padding: 12px;"
+        >
+          Continue
+        </button>
       </div>
-    </header>
+    </div>
 
-    <main id="top" class="main-content">
-      <section class="container hero-section" id="hero-section">
-        <div class="hero-copy">
-          <p class="hero-kicker">Instant Browser Play · No Downloads</p>
-          <h1 class="hero-title">Clean browser games loaded from a single JSON catalog.</h1>
-          <p class="hero-description">
-            Every title launches inside an isolated iframe stage with keyboard focus, fullscreen mode,
-            and local favorites. Add your own iframe embeds or play the built-in arcade collection.
-          </p>
-
-          <div
-            id="memory-warning-banner"
-            role="note"
-            style="
-              background: rgba(245, 158, 11, 0.12);
-              border: 1px solid rgba(245, 158, 11, 0.35);
-              color: #fcd34d;
-              padding: 12px 16px;
-              border-radius: 10px;
-              margin: 16px 0;
-              font-size: 0.9rem;
-              line-height: 1.5;
-              display: flex;
-              flex-wrap: wrap;
-              align-items: center;
-              justify-content: space-between;
-              gap: 12px;
-            "
-          >
-            <div style="flex: 1; min-width: 240px;">
-              <strong>Hardware &amp; Memory Notice:</strong> This library contains large ported indie and 3D WebAssembly games that use significant RAM. A modern laptop or desktop PC with at least <strong>8 GB of RAM</strong> and hardware acceleration enabled is recommended to avoid tab crashes.
-            </div>
-            <button
-              type="button"
-              id="dismiss-memory-warning"
-              style="
-                background: #f59e0b;
-                color: #111827;
-                border: none;
-                border-radius: 6px;
-                padding: 6px 14px;
-                font-weight: 600;
-                font-size: 0.85rem;
-                cursor: pointer;
-                white-space: nowrap;
-              "
-            >
-              Continue
-            </button>
-          </div>
-
-          <script>
-            (function () {
-              const STORAGE_KEY = "mattkienholz_memory_warning_dismissed";
-              const banner = document.getElementById("memory-warning-banner");
-              const btn = document.getElementById("dismiss-memory-warning");
-              if (localStorage.getItem(STORAGE_KEY) === "true" && banner) {
-                banner.style.display = "none";
-              } else if (btn && banner) {
-                btn.addEventListener("click", function () {
-                  localStorage.setItem(STORAGE_KEY, "true");
-                  banner.style.display = "none";
-                });
-              }
-            })();
-          </script>
-
-          <div class="hero-cta-row">
-            <button type="button" class="btn-primary" id="play-featured-btn">Play Grid Viper</button>
-          </div>
-          <dl class="hero-metrics" aria-label="Catalog summary">
-            <div class="metric-item">
-              <dt>Catalog Size</dt>
-              <dd class="tabular-nums" id="metric-total-games">50 Games</dd>
-            </div>
-            <div class="metric-item">
-              <dt>Saved Favorites</dt>
-              <dd class="tabular-nums" id="metric-favorites">0 Saved</dd>
-            </div>
-            <div class="metric-item">
-              <dt>Storage Format</dt>
-              <dd>JSON Iframes</dd>
-            </div>
-          </dl>
-        </div>
-
-        <article class="hero-spotlight" id="hero-spotlight">
-          <div class="spotlight-media">
-            <img
-              src="./src/assets/images/game_cover_viper_1796078142149.jpg"
-              alt="Grid Viper arcade game cover"
-              referrerPolicy="no-referrer"
-              id="spotlight-img"
-            />
-            <div class="spotlight-scrim"></div>
-            <div class="spotlight-overlay">
-              <p class="spotlight-meta" id="spotlight-meta">Featured · Arcade · Arrow Keys</p>
-              <h2 class="spotlight-title" id="spotlight-title">Grid Viper</h2>
-            </div>
-          </div>
-        </article>
-      </section>
-
-      <section class="container player-section is-hidden" id="player-section" aria-label="Game Player">
-        <div class="player-shell">
-          <div class="player-toolbar">
-            <div class="player-info">
-              <h2 class="player-title" id="player-title">Select a game</h2>
-              <p class="player-meta" id="player-meta">Category · Controls</p>
-            </div>
-            <div class="player-controls">
-              <button type="button" class="btn-ghost" id="player-fav-btn" aria-pressed="false">
-                Save Favorite
-              </button>
-              <button type="button" class="btn-ghost" id="player-reload-btn">Restart</button>
-              <button type="button" class="btn-ghost" id="player-fullscreen-btn">Fullscreen</button>
-              <button type="button" class="btn-secondary" id="player-close-btn">Close</button>
-            </div>
-          </div>
-          <div class="player-stage" id="player-stage"></div>
-          <div class="player-footer">
-            <p class="player-description" id="player-description"></p>
-            <p class="player-hint">Click inside the game frame if keyboard controls do not respond immediately.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="container catalog-section" id="catalog-section" aria-label="Game Library">
-        <div class="catalog-header">
-          <div>
-            <h2 class="section-heading" id="catalog-heading">Game Library</h2>
-            <p class="section-subtitle" id="catalog-count">Showing 50 games</p>
-          </div>
-
-          <div class="catalog-controls">
-            <div class="search-field">
-              <label for="search-input" class="sr-only">Search games</label>
-              <input
-                type="search"
-                id="search-input"
-                class="search-input"
-                placeholder="Search games or controls..."
-                autocomplete="off"
-              />
-            </div>
-
-            <div class="sort-field">
-              <label for="sort-select" class="sr-only">Sort games</label>
-              <select id="sort-select" class="sort-select">
-                <option value="featured">Sort: Featured</option>
-                <option value="alpha">Sort: A to Z</option>
-                <option value="played">Sort: Most Played</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="filter-bar" role="tablist" aria-label="Game categories" id="category-tabs">
-          <button type="button" class="filter-tab is-active" data-category="All" role="tab" aria-selected="true">
-            All
-          </button>
-          <button type="button" class="filter-tab" data-category="Arcade" role="tab" aria-selected="false">
-            Arcade
-          </button>
-          <button type="button" class="filter-tab" data-category="Puzzle" role="tab" aria-selected="false">
-            Puzzle
-          </button>
-          <button type="button" class="filter-tab" data-category="Action" role="tab" aria-selected="false">
-            Action
-          </button>
-          <button type="button" class="filter-tab" data-category="Classic" role="tab" aria-selected="false">
-            Classic
-          </button>
-          <button type="button" class="filter-tab" data-category="Favorites" role="tab" aria-selected="false">
-            Favorites
-          </button>
-        </div>
-
-        <div class="catalog-status is-hidden" id="catalog-status" role="status"></div>
-        <div class="games-grid" id="games-grid"></div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <p class="footer-copy">PocketArcade · Stored as JSON iframe entries</p>
-        <div class="footer-actions">
-          <button type="button" class="footer-link" id="footer-add-btn">Add Custom Iframe</button>
-          <span aria-hidden="true">·</span>
+    <script>
+      (function () {
+        const STORAGE_KEY = "mattkienholz_memory_warning_seen";
+        const modal = document.getElementById("memory-warning-modal");
+        const continueBtn = document.getElementById("memory-warning-continue");
+        if (localStorage.getItem(STORAGE_KEY) === "true") {
+          modal.remove();
+        } else {
+          continueBtn.addEventListener("click", function () {
+            localStorage.setItem(STORAGE_KEY, "true");
+            modal.remove();
+          });
+        }
+      })();
+    </script>
