@@ -4,6 +4,7 @@ const STORAGE_KEYS = {
   plays: 'pocketarcade_plays_v1',
   customGames: 'pocketarcade_custom_games_v1',
   iframeOverrides: 'pocketarcade_iframe_overrides_v1',
+  noticeDismissed: 'pocketarcade_notice_dismissed_v1',
 };
 
 const state = {
@@ -67,6 +68,8 @@ const els = {
   jsonPreviewCode: document.getElementById('json-preview-code'),
   copyJsonBtn: document.getElementById('copy-json-btn'),
   downloadJsonBtn: document.getElementById('download-json-btn'),
+  noticeModal: document.getElementById('notice-modal'),
+  noticeContinueBtn: document.getElementById('notice-continue-btn'),
 };
 
 function readStorageJson(key, fallback) {
@@ -870,6 +873,11 @@ function wireEvents() {
     }
   });
 
+  els.noticeContinueBtn?.addEventListener('click', () => {
+    writeStorageJson(STORAGE_KEYS.noticeDismissed, true);
+    els.noticeModal?.classList.add('is-hidden');
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault();
@@ -886,9 +894,21 @@ function wireEvents() {
   });
 }
 
+function showFirstVisitNoticeIfNeeded() {
+  if (!els.noticeModal) {
+    return;
+  }
+  const dismissed = readStorageJson(STORAGE_KEYS.noticeDismissed, false);
+  if (dismissed !== true) {
+    els.noticeModal.classList.remove('is-hidden');
+    els.noticeContinueBtn?.focus();
+  }
+}
+
 async function init() {
   hydrateLocalState();
   wireEvents();
+  showFirstVisitNoticeIfNeeded();
   renderCatalog();
 
   try {

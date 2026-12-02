@@ -274,6 +274,55 @@
       </div>
     </div>
 
+    <!-- First-Visit Performance & Memory Notice Modal -->
+    <div
+      class="modal-backdrop is-hidden"
+      id="notice-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notice-modal-title"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="notice-modal-title">Performance &amp; Memory Notice</h2>
+            <p class="modal-subtitle">Please review before launching games</p>
+          </div>
+        </div>
+
+        <p class="notice-copy">
+          This site hosts ported indie games powered by WebAssembly and Unity WebGL. Loading or
+          playing these titles may use a substantial amount of memory (RAM) on this browser tab.
+        </p>
+
+        <div class="specs-box">
+          <h3 class="specs-heading">Recommended Laptop Specs</h3>
+          <dl class="specs-list">
+            <div class="specs-row">
+              <dt>Memory (RAM)</dt>
+              <dd>8 GB minimum · 16 GB recommended</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Processor</dt>
+              <dd>Quad-core CPU (Intel Core i5 / Ryzen 5 / Apple M1+)</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Graphics</dt>
+              <dd>Hardware acceleration &amp; WebGL 2.0 enabled</dd>
+            </div>
+            <div class="specs-row">
+              <dt>Browser</dt>
+              <dd>Latest Chrome, Edge, or Firefox with extra tabs closed</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="notice-continue-btn">Continue</button>
+        </div>
+      </div>
+    </div>
+
     <script type="module" src="./src/app.js"></script>
   </body>
 </html>
