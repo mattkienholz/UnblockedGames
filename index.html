@@ -1,91 +1,272 @@
-    <!-- Hardware & Memory Notice Popup -->
-    <div
-      id="memory-warning-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="memory-warning-title"
-      style="
-        position: fixed;
-        inset: 0;
-        z-index: 9999;
-        background: rgba(9, 13, 22, 0.85);
-        backdrop-filter: blur(6px);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 20px;
-      "
-    >
-      <div
-        style="
-          background: #111827;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 16px;
-          max-width: 460px;
-          width: 100%;
-          padding: 28px;
-          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
-          color: #f9fafb;
-          font-family: 'Plus Jakarta Sans', sans-serif;
-        "
-      >
-        <p
-          style="
-            color: #fbbf24;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            margin: 0 0 8px 0;
-          "
-        >
-          Performance Notice
-        </p>
-        <h2
-          id="memory-warning-title"
-          style="
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin: 0 0 12px 0;
-            color: #ffffff;
-          "
-        >
-          High Memory Usage Warning
-        </h2>
-        <p
-          style="
-            color: #9ca3af;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            margin: 0 0 22px 0;
-          "
-        >
-          This library includes large ported indie and 3D WebAssembly games that can take up a lot of memory. A better laptop or desktop computer (at least <strong style="color: #e5e7eb;">8 GB of RAM</strong>) is recommended for smooth play without tab crashes.
-        </p>
-        <button
-          type="button"
-          id="memory-warning-continue"
-          class="btn-primary"
-          style="width: 100%; justify-content: center; padding: 12px;"
-        >
-          Continue
-        </button>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PocketArcade — Unblocked Browser Games</title>
+    <title>mattkienholz library — Unblocked Browser Games</title>
+    <meta
+      name="description"
+      content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
+    />
+    <meta property="og:title" content="PocketArcade — Unblocked Browser Games" />
+    <meta property="og:title" content="mattkienholz library — Unblocked Browser Games" />
+    <meta
+      property="og:description"
+      content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
+@@ -26,254 +26,254 @@
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand-wordmark" id="brand-home">PocketArcade</a>
+        <a href="#top" class="brand-wordmark" id="brand-home">mattkienholz library</a>
+
+        <nav class="site-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-link is-active" data-nav="all">All Games</button>
+          <button type="button" class="nav-link" data-nav="favorites">Favorites</button>
+          <button type="button" class="nav-link" data-nav="recent">Recent</button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" class="btn-primary" id="random-game-btn">Random Game</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="main-content">
+      <section class="container hero-section" id="hero-section">
+        <div class="hero-copy">
+          <p class="hero-kicker">Instant Browser Play · No Downloads</p>
+          <h1 class="hero-title">Clean, unblocked games loaded from a single JSON catalog.</h1>
+          <p class="hero-description">
+            Every title launches inside an isolated iframe stage with keyboard focus, fullscreen mode,
+            and local favorites. Add your own iframe embeds or play the built-in arcade collection.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn-primary" id="play-featured-btn">Play Grid Viper</button>
+          </div>
+          <dl class="hero-metrics" aria-label="Catalog summary">
+            <div class="metric-item">
+              <dt>Catalog Size</dt>
+              <dd class="tabular-nums" id="metric-total-games">50 Games</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Saved Favorites</dt>
+              <dd class="tabular-nums" id="metric-favorites">0 Saved</dd>
+            </div>
+            <div class="metric-item">
+              <dt>Storage Format</dt>
+              <dd>JSON Iframes</dd>
+            </div>
+          </dl>
+        </div>
+
+        <article class="hero-spotlight" id="hero-spotlight">
+          <div class="spotlight-media">
+            <img
+              src="./src/assets/images/game_cover_viper_1796078142149.jpg"
+              alt="Grid Viper arcade game cover"
+              referrerPolicy="no-referrer"
+              id="spotlight-img"
+            />
+            <div class="spotlight-scrim"></div>
+            <div class="spotlight-overlay">
+              <p class="spotlight-meta" id="spotlight-meta">Featured · Arcade · Arrow Keys</p>
+              <h2 class="spotlight-title" id="spotlight-title">Grid Viper</h2>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="container player-section is-hidden" id="player-section" aria-label="Game Player">
+        <div class="player-shell">
+          <div class="player-toolbar">
+            <div class="player-info">
+              <h2 class="player-title" id="player-title">Select a game</h2>
+              <p class="player-meta" id="player-meta">Category · Controls</p>
+            </div>
+            <div class="player-controls">
+              <button type="button" class="btn-ghost" id="player-fav-btn" aria-pressed="false">
+                Save Favorite
+              </button>
+              <button type="button" class="btn-ghost" id="player-reload-btn">Restart</button>
+              <button type="button" class="btn-ghost" id="player-fullscreen-btn">Fullscreen</button>
+              <button type="button" class="btn-secondary" id="player-close-btn">Close</button>
+            </div>
+          </div>
+          <div class="player-stage" id="player-stage"></div>
+          <div class="player-footer">
+            <p class="player-description" id="player-description"></p>
+            <p class="player-hint">Click inside the game frame if keyboard controls do not respond immediately.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="container catalog-section" id="catalog-section" aria-label="Game Library">
+        <div class="catalog-header">
+          <div>
+            <h2 class="section-heading" id="catalog-heading">Game Library</h2>
+            <p class="section-subtitle" id="catalog-count">Showing 50 games</p>
+          </div>
+
+          <div class="catalog-controls">
+            <div class="search-field">
+              <label for="search-input" class="sr-only">Search games</label>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Search games or controls..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="sort-field">
+              <label for="sort-select" class="sr-only">Sort games</label>
+              <select id="sort-select" class="sort-select">
+                <option value="featured">Sort: Featured</option>
+                <option value="alpha">Sort: A to Z</option>
+                <option value="played">Sort: Most Played</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Game categories" id="category-tabs">
+          <button type="button" class="filter-tab is-active" data-category="All" role="tab" aria-selected="true">
+            All
+          </button>
+          <button type="button" class="filter-tab" data-category="Arcade" role="tab" aria-selected="false">
+            Arcade
+          </button>
+          <button type="button" class="filter-tab" data-category="Puzzle" role="tab" aria-selected="false">
+            Puzzle
+          </button>
+          <button type="button" class="filter-tab" data-category="Action" role="tab" aria-selected="false">
+            Action
+          </button>
+          <button type="button" class="filter-tab" data-category="Classic" role="tab" aria-selected="false">
+            Classic
+          </button>
+          <button type="button" class="filter-tab" data-category="Favorites" role="tab" aria-selected="false">
+            Favorites
+          </button>
+        </div>
+
+        <div class="catalog-status is-hidden" id="catalog-status" role="status"></div>
+        <div class="games-grid" id="games-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-copy">PocketArcade · Stored as JSON iframe entries</p>
+        <div class="footer-actions">
+          <button type="button" class="footer-link" id="footer-add-btn">Add Custom Iframe</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="footer-link" id="footer-json-btn">Export games.json</button>
+          <span aria-hidden="true">·</span>
+          <span class="footer-shortcut">Press / to search</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Add Custom Game Modal -->
+    <div class="modal-backdrop is-hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-panel">
+        <div class="modal-header">
+          <h2 class="modal-title" id="add-modal-title">Add Game Iframe</h2>
+          <button type="button" class="btn-ghost" id="add-modal-close" aria-label="Close modal">Close</button>
+        </div>
+        <form id="add-game-form" class="modal-form">
+          <div class="form-row">
+            <label for="game-title-input" class="form-label">Game Title</label>
+            <input
+              type="text"
+              id="game-title-input"
+              class="form-input"
+              placeholder="e.g. Slope Run"
+              required
+              maxlength="48"
+            />
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="game-category-input" class="form-label">Category</label>
+              <select id="game-category-input" class="form-input">
+                <option value="Arcade">Arcade</option>
+                <option value="Puzzle">Puzzle</option>
+                <option value="Action">Action</option>
+                <option value="Classic">Classic</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="game-controls-input" class="form-label">Controls</label>
+              <input
+                type="text"
+                id="game-controls-input"
+                class="form-input"
+                placeholder="e.g. Arrow Keys / Mouse"
+                value="Keyboard / Mouse"
+                maxlength="32"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="game-iframe-input" class="form-label">Iframe HTML or Game URL</label>
+            <textarea
+              id="game-iframe-input"
+              class="form-textarea"
+              rows="3"
+              placeholder='<iframe src="https://example.com/game/" allowfullscreen></iframe>'
+              required
+            ></textarea>
+            <p class="form-help">
+              Paste a full &lt;iframe&gt; tag from games.json or a direct https:// or ./games/ URL.
+            </p>
+          </div>
+
+          <div class="form-row">
+            <label for="game-desc-input" class="form-label">Short Description</label>
+            <input
+              type="text"
+              id="game-desc-input"
+              class="form-input"
+              placeholder="One-line summary of the game"
+              maxlength="120"
+            />
+          </div>
+
+          <p class="form-error is-hidden" id="add-form-error" role="alert"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="add-cancel-btn">Cancel</button>
+            <button type="submit" class="btn-primary">Save to Library</button>
+          </div>
+        </form>
       </div>
     </div>
 
-    <script>
-      (function () {
-        const STORAGE_KEY = "mattkienholz_memory_warning_seen";
-        const modal = document.getElementById("memory-warning-modal");
-        const continueBtn = document.getElementById("memory-warning-continue");
-        if (localStorage.getItem(STORAGE_KEY) === "true") {
-          modal.remove();
-        } else {
-          continueBtn.addEventListener("click", function () {
-            localStorage.setItem(STORAGE_KEY, "true");
-            modal.remove();
-          });
-        }
-      })();
-    </script>
+    <!-- Inspect / Export games.json Modal -->
+    <div class="modal-backdrop is-hidden" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+      <div class="modal-panel modal-panel-wide">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="json-modal-title">games.json Catalog</h2>
+            <p class="modal-subtitle">Each game entry stores its embeddable &lt;iframe&gt; markup.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="json-modal-close" aria-label="Close modal">Close</button>
+        </div>
+        <pre class="json-preview" id="json-preview-code"></pre>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="copy-json-btn">Copy JSON</button>
+          <button type="button" class="btn-primary" id="download-json-btn">Download games.json</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
