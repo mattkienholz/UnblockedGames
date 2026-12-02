@@ -33,7 +33,7 @@
     "controls": "Arrow Keys / WASD",
     "description": "Dash across neon labyrinth walls, collect dots, and dodge traps before the rising tide catches you.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/tombofthemask.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "jetpack-joyride",
