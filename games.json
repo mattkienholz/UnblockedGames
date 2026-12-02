@@ -51,8 +51,7 @@
     "controls": "Arrow Keys / Space to Jump",
     "description": "Leap across buzzsaws, wall-jump through hazard-filled stages, and rescue Bandage Girl in this classic Flash platformer.",
     "thumbnail": "./src/assets/images/MEATBOY.jpg",
-    "iframe": "<iframe src=\"./games/meatboy.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>"
-
+    "iframe": "<iframe src=\"./games/meatboy/index.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meccha-chameleon",
