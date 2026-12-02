@@ -69,7 +69,7 @@
     "controls": "Mouse / Left-Click",
     "description": "Click the giant cookie to bake billions of treats, hire grandmas, and build an automated bakery empire.",
     "thumbnail": "./src/assets/images/cookieClicker.jpg",
-    "iframe": "<iframe src=\"./games/cookie-clicker.html\" title=\"Cookie Clicker\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/cookie-clicker/index.html\" title=\"Cookie Clicker\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "caseohs-basics",
