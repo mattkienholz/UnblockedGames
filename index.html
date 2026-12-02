@@ -3,22 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PocketArcade — Unblocked Browser Games</title>
     <title>mattkienholz library — Unblocked Browser Games</title>
     <meta
       name="description"
       content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
     />
-    <meta property="og:title" content="PocketArcade — Unblocked Browser Games" />
     <meta property="og:title" content="mattkienholz library — Unblocked Browser Games" />
     <meta
       property="og:description"
       content="An unblocked browser games portal powered by a JSON iframe catalog with built-in HTML5 arcade, puzzle, and classic games."
-@@ -26,254 +26,254 @@
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link
+      href="https://googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
-        <a href="#top" class="brand-wordmark" id="brand-home">PocketArcade</a>
         <a href="#top" class="brand-wordmark" id="brand-home">mattkienholz library</a>
 
         <nav class="site-nav" aria-label="Primary navigation">
@@ -173,100 +180,43 @@
 
     <!-- Add Custom Game Modal -->
     <div class="modal-backdrop is-hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
-      <div class="modal-panel">
+      <div class="modal-card">
         <div class="modal-header">
-          <h2 class="modal-title" id="add-modal-title">Add Game Iframe</h2>
-          <button type="button" class="btn-ghost" id="add-modal-close" aria-label="Close modal">Close</button>
+          <h2 class="modal-title" id="add-modal-title">Add Custom Iframe</h2>
+          <button type="button" class="btn-ghost" id="add-modal-close">Close</button>
         </div>
         <form id="add-game-form" class="modal-form">
-          <div class="form-row">
-            <label for="game-title-input" class="form-label">Game Title</label>
-            <input
-              type="text"
-              id="game-title-input"
-              class="form-input"
-              placeholder="e.g. Slope Run"
-              required
-              maxlength="48"
-            />
-          </div>
-
-          <div class="form-grid-2">
-            <div class="form-row">
-              <label for="game-category-input" class="form-label">Category</label>
-              <select id="game-category-input" class="form-input">
-                <option value="Arcade">Arcade</option>
-                <option value="Puzzle">Puzzle</option>
-                <option value="Action">Action</option>
-                <option value="Classic">Classic</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="game-controls-input" class="form-label">Controls</label>
-              <input
-                type="text"
-                id="game-controls-input"
-                class="form-input"
-                placeholder="e.g. Arrow Keys / Mouse"
-                value="Keyboard / Mouse"
-                maxlength="32"
-              />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <label for="game-iframe-input" class="form-label">Iframe HTML or Game URL</label>
-            <textarea
-              id="game-iframe-input"
-              class="form-textarea"
-              rows="3"
-              placeholder='<iframe src="https://example.com/game/" allowfullscreen></iframe>'
-              required
-            ></textarea>
-            <p class="form-help">
-              Paste a full &lt;iframe&gt; tag from games.json or a direct https:// or ./games/ URL.
-            </p>
-          </div>
-
-          <div class="form-row">
-            <label for="game-desc-input" class="form-label">Short Description</label>
-            <input
-              type="text"
-              id="game-desc-input"
-              class="form-input"
-              placeholder="One-line summary of the game"
-              maxlength="120"
-            />
-          </div>
-
-          <p class="form-error is-hidden" id="add-form-error" role="alert"></p>
-
+          <label class="field-label">
+            <span>Title</span>
+            <input type="text" id="custom-title" required placeholder="e.g. Retro Runner" />
+          </label>
+          <label class="field-label">
+            <span>Category</span>
+            <select id="custom-category">
+              <option value="Arcade">Arcade</option>
+              <option value="Puzzle">Puzzle</option>
+              <option value="Action">Action</option>
+              <option value="Classic">Classic</option>
+            </select>
+          </label>
+          <label class="field-label">
+            <span>Controls</span>
+            <input type="text" id="custom-controls" placeholder="e.g. Arrow Keys / Space" />
+          </label>
+          <label class="field-label">
+            <span>Description</span>
+            <input type="text" id="custom-description" placeholder="Short game summary" />
+          </label>
+          <label class="field-label">
+            <span>Iframe Embed Code</span>
+            <textarea id="custom-iframe" rows="3" required placeholder='<iframe src="./games/my-game.html" allowfullscreen></iframe>'></textarea>
+          </label>
           <div class="modal-actions">
-            <button type="button" class="btn-secondary" id="add-cancel-btn">Cancel</button>
-            <button type="submit" class="btn-primary">Save to Library</button>
+            <button type="submit" class="btn-primary">Add to Library</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- Inspect / Export games.json Modal -->
+    <!-- Export JSON Modal -->
     <div class="modal-backdrop is-hidden" id="json-modal" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
-      <div class="modal-panel modal-panel-wide">
-        <div class="modal-header">
-          <div>
-            <h2 class="modal-title" id="json-modal-title">games.json Catalog</h2>
-            <p class="modal-subtitle">Each game entry stores its embeddable &lt;iframe&gt; markup.</p>
-          </div>
-          <button type="button" class="btn-ghost" id="json-modal-close" aria-label="Close modal">Close</button>
-        </div>
-        <pre class="json-preview" id="json-preview-code"></pre>
-        <div class="modal-actions">
-          <button type="button" class="btn-secondary" id="copy-json-btn">Copy JSON</button>
-          <button type="button" class="btn-primary" id="download-json-btn">Download games.json</button>
-        </div>
-      </div>
-    </div>
-
-    <script type="module" src="./src/app.js"></script>
-  </body>
-</html>
