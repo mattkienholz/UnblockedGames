@@ -42,7 +42,7 @@
     "controls": "WASD / Mouse",
     "description": "Watch and play along with an old children's TV show where things quickly take an eerie turn.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/amanda%20the%20adventurer/index.html\" title=\"Amanda the Adventurer\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/amanda-the-adventurer/index.html\" title=\"Amanda the Adventurer\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meat-boy",
