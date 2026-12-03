@@ -36,13 +36,13 @@
     "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "jetpack-joyride",
-    "title": "Jetpack Joyride",
-    "category": "Arcade",
-    "controls": "Space / Left-Click Hold",
-    "description": "Blast through a secret laboratory with a bullet-powered jetpack, dodge zappers, and collect coins.",
-    "thumbnail": "./src/assets/images/JETPACKJOYRIDE.jpg",
-    "iframe": "<iframe src=\"./games/jetpackjoyride.html\" title=\"Jetpack Joyride\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "amanda-the-adventurer",
+    "title": "Amanda the Adventurer",
+    "category": "Action",
+    "controls": "WASD / Mouse",
+    "description": "Watch and play along with an old children's TV show where things quickly take an eerie turn.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/amanda%20the%20adventurer/index.html\" title=\"Amanda the Adventurer\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meat-boy",
