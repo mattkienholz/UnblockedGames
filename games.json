@@ -36,13 +36,13 @@
     "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "amanda-the-adventurer",
-    "title": "Amanda the Adventurer",
-    "category": "Action",
-    "controls": "WASD / Mouse",
-    "description": "Watch and play along with an old children's TV show where things quickly take an eerie turn.",
+    "id": "super-mario-64",
+    "title": "Super Mario 64",
+    "category": "Classic",
+    "controls": "Arrow Keys / WASD / Z / X",
+    "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/amanda-the-adventurer/index.html\" title=\"Amanda the Adventurer\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"https://n64hub.com/super-mario-64/\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meat-boy",
