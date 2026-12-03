@@ -42,7 +42,7 @@
     "controls": "Arrow Keys / WASD / Z / X",
     "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"https://n64hub.com/super-mario-64/\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meat-boy",
