@@ -40,7 +40,7 @@
     "title": "Super Mario 64",
     "category": "Classic",
     "controls": "Arrow Keys / WASD / Z / X",
-    "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses.",
+    "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses. NOTE: you need to have your own LEGAL rom to play sm64",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
     "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
   },
