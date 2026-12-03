@@ -45,6 +45,15 @@
     "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
+    "id": "super-smash-bros-64",
+    "title": "Super Smash Bros.",
+    "category": "Action",
+    "controls": "Arrow Keys / Z / X / C",
+    "description": "Load your own legally dumped Super Smash Bros. (.z64 / .n64) ROM file and battle with classic Nintendo fighters.",
+    "thumbnail": "./src/assets/images/Supersmashbox.jpg",
+    "iframe": "<iframe src=\"./games/ssb64/index.html\" title=\"Super Smash Bros.\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
     "id": "meat-boy",
     "title": "Meat Boy",
     "category": "Action",
