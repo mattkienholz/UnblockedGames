@@ -13,6 +13,8 @@
         height: 100%;
         overflow: hidden;
         background-color: #000000;
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
 
       #container {
@@ -25,27 +27,54 @@
         height: 100%;
         display: block;
       }
+
+      .swf-missing {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        text-align: center;
+        color: #94a3b8;
+        font-size: 14px;
+      }
     </style>
   </head>
   <body>
     <div id="container"></div>
     <script>
+      const SWF_URL = './airship.swf';
+
       window.RufflePlayer = window.RufflePlayer || {};
       window.RufflePlayer.config = {
-        publicPath: '../meatboy/',
+        publicPath: new URL('../meatboy/', window.location.href).href,
         autoplay: 'on',
         unmuteOverlay: 'hidden',
         backgroundColor: '#000000',
         letterbox: 'on',
         scale: 'showAll',
+        warnOnUnsupportedContent: false,
       };
 
-      window.addEventListener('DOMContentLoaded', () => {
-        const ruffle = window.RufflePlayer.newest();
-        const player = ruffle.createPlayer();
+      window.addEventListener('DOMContentLoaded', async () => {
         const container = document.getElementById('container');
-        container.appendChild(player);
-        player.ruffle().load('./airship.swf');
+        try {
+          const check = await fetch(SWF_URL, { method: 'HEAD' });
+          const contentType = (check.headers.get('content-type') || '').toLowerCase();
+          if (!check.ok || contentType.includes('text/html')) {
+            container.innerHTML = '<div class="swf-missing">airship.swf has not been uploaded to games/henry-stickmin/ yet.</div>';
+            return;
+          }
+
+          const ruffle = window.RufflePlayer.newest();
+          const player = ruffle.createPlayer();
+          container.appendChild(player);
+          await player.ruffle().load(SWF_URL);
+        } catch (err) {
+          console.error('Failed to load Infiltrating the Airship SWF:', err);
+          container.innerHTML = '<div class="swf-missing">Unable to start Ruffle player for airship.swf.</div>';
+        }
       });
     </script>
     <script src="../meatboy/ruffle.js"></script>
