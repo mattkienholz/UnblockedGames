@@ -131,7 +131,7 @@
     <script>
       (function () {
         var VALID_EXTS = ['.z64', '.n64', '.v64'];
-        var DATA_CDN = 'https://cdn.emulatorjs.org/stable/data/';
+        var DATA_PATH = '../emulatorjs/data/';
 
         var gameEl = document.getElementById('game');
         var dropzone = document.getElementById('rom-dropzone');
@@ -160,7 +160,7 @@
 
           window.EJS_player = '#game';
           window.EJS_core = 'n64';
-          window.EJS_pathtodata = DATA_CDN;
+          window.EJS_pathtodata = DATA_PATH;
           window.EJS_color = '#10b981';
           window.EJS_gameName = file.name.replace(/\.[^/.]+$/, '');
           window.EJS_gameUrl = file;
@@ -169,13 +169,13 @@
           gameEl.style.display = 'block';
 
           var script = document.createElement('script');
-          script.src = DATA_CDN + 'loader.js';
+          script.src = '../emulatorjs/data/loader.js';
           script.onerror = function () {
             launched = false;
             gameEl.style.display = 'flex';
             gameEl.innerHTML = '';
             gameEl.appendChild(dropzone);
-            errorEl.textContent = 'Failed to load EmulatorJS from CDN. Check your connection and try again.';
+            errorEl.textContent = 'Failed to load local EmulatorJS files. Please try again.';
           };
           document.body.appendChild(script);
         }
