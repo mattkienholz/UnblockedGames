@@ -36,13 +36,22 @@
     "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "jetpack-joyride",
-    "title": "Jetpack Joyride",
-    "category": "Arcade",
-    "controls": "Space / Left-Click Hold",
-    "description": "Blast through a secret laboratory with a bullet-powered jetpack, dodge zappers, and collect coins.",
-    "thumbnail": "./src/assets/images/JETPACKJOYRIDE.jpg",
-    "iframe": "<iframe src=\"./games/jetpackjoyride.html\" title=\"Jetpack Joyride\" loading=\"lazy\" allowfullscreen></iframe>"
+    "id": "super-mario-64",
+    "title": "Super Mario 64",
+    "category": "Classic",
+    "controls": "Arrow Keys / WASD / Z / X",
+    "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses. NOTE: you need to have your own LEGAL rom to play sm64",
+    "thumbnail": "./src/assets/images/Super_Mario_64.png",
+    "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "super-smash-bros-64",
+    "title": "Super Smash Bros.",
+    "category": "Action",
+    "controls": "Arrow Keys / Z / X / C",
+    "description": "Load your own legally dumped Super Smash Bros. (.z64 / .n64) ROM file and battle with classic Nintendo fighters.",
+    "thumbnail": "./src/assets/images/Supersmashbox.jpg",
+    "iframe": "<iframe src=\"./games/ssb64/index.html\" title=\"Super Smash Bros.\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "meat-boy",
