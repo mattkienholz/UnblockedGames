@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Escaping the Prison</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background-color: #000000;
+      }
+
+      #container {
+        width: 100%;
+        height: 100%;
+      }
+
+      ruffle-player {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="container"></div>
+    <script>
+      window.RufflePlayer = window.RufflePlayer || {};
+      window.RufflePlayer.config = {
+        publicPath: '../meatboy/',
+        autoplay: 'on',
+        unmuteOverlay: 'hidden',
+        backgroundColor: '#000000',
+        letterbox: 'on',
+        scale: 'showAll',
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        const ruffle = window.RufflePlayer.newest();
+        const player = ruffle.createPlayer();
+        const container = document.getElementById('container');
+        container.appendChild(player);
+        player.ruffle().load('./prison.swf');
+      });
+    </script>
+    <script src="../meatboy/ruffle.js"></script>
+  </body>
+</html>

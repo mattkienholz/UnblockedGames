@@ -90,6 +90,51 @@
     "iframe": "<iframe src=\"./games/baldi-caseoh/index.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
+    "id": "henry-bank",
+    "title": "Breaking the Bank",
+    "category": "Classic",
+    "controls": "Mouse / Point & Click",
+    "description": "Choose from absurd gadgets and disguises to help Henry Stickmin break into a heavily guarded desert vault.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/henry-stickmin/bank.html\" title=\"Breaking the Bank\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "henry-prison",
+    "title": "Escaping the Prison",
+    "category": "Classic",
+    "controls": "Mouse / Point & Click",
+    "description": "Help Henry Stickmin outsmart guards and find a way out of West Mesa Penitentiary across multiple endings.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/henry-stickmin/prison.html\" title=\"Escaping the Prison\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "henry-diamond",
+    "title": "Stealing the Diamond",
+    "category": "Classic",
+    "controls": "Mouse / Point & Click",
+    "description": "Sneak or smash your way through the museum to snatch the prized Tunisian Diamond.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/henry-stickmin/diamond.html\" title=\"Stealing the Diamond\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "henry-airship",
+    "title": "Infiltrating the Airship",
+    "category": "Classic",
+    "controls": "Mouse / Point & Click",
+    "description": "Team up with the government to take down the Toppat Clan aboard their massive flying airship.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/henry-stickmin/airship.html\" title=\"Infiltrating the Airship\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
+    "id": "henry-complex",
+    "title": "Fleeing the Complex",
+    "category": "Classic",
+    "controls": "Mouse / Point & Click",
+    "description": "Break out of the frozen high-security Wall prison using quick reactions, disguises, and chaotic choices.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/henry-stickmin/complex.html\" title=\"Fleeing the Complex\" loading=\"lazy\" allowfullscreen></iframe>"
+  },
+  {
     "id": "neon-maze",
     "title": "Neon Maze",
     "category": "Puzzle",
