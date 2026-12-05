@@ -969,6 +969,42 @@ button {
   }
 }
 
+.catalog-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+/* Low-spec (<= 4 GB RAM DDR3/DDR4) optimizations */
+html.low-spec {
+  scroll-behavior: auto;
+}
+
+html.low-spec .site-header {
+  backdrop-filter: none;
+  background-color: var(--bg-canvas);
+}
+
+html.low-spec .game-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 280px 340px;
+}
+
+html.low-spec .game-card,
+html.low-spec .hero-spotlight,
+html.low-spec .card-media img,
+html.low-spec .btn-primary,
+html.low-spec .btn-secondary,
+html.low-spec .btn-ghost {
+  transition: none !important;
+}
+
+html.low-spec .game-card:hover,
+html.low-spec .hero-spotlight:hover,
+html.low-spec .game-card:hover .card-media img {
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
