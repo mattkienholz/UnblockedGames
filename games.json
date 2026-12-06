@@ -135,13 +135,13 @@
     "iframe": "<iframe src=\"./games/henry-stickmin/complex.html\" title=\"Fleeing the Complex\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "neon-maze",
-    "title": "Neon Maze",
-    "category": "Puzzle",
-    "controls": "Arrow Keys / WASD",
-    "description": "Navigate procedural labyrinth corridors against the clock to reach the exit portal.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "people-playground",
+    "title": "People Playground",
+    "category": "Action",
+    "controls": "Mouse / Left-Click / Drag / Space",
+    "description": "Experiment with ragdoll physics, contraptions, and weapons in an open 2D sandbox.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/people-playground/index.html\" title=\"People Playground\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "turbo-drift",
