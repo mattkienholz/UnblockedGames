@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Infiltrating the Airship</title>
+    <title>infiltrating the airship</title>
     <style>
       html,
       body {
@@ -44,7 +44,7 @@
   <body>
     <div id="container"></div>
     <script>
-      const SWF_URL = './airship.swf';
+      const SWF_URL = './infiltrating_the_airship.swf';
 
       window.RufflePlayer = window.RufflePlayer || {};
       window.RufflePlayer.config = {
@@ -63,7 +63,7 @@
           const check = await fetch(SWF_URL, { method: 'HEAD' });
           const contentType = (check.headers.get('content-type') || '').toLowerCase();
           if (!check.ok || contentType.includes('text/html')) {
-            container.innerHTML = '<div class="swf-missing">airship.swf has not been uploaded to games/henry-stickmin/ yet.</div>';
+            container.innerHTML = '<div class="swf-missing">bank.swf has not been uploaded to games/henry-stickmin/ yet.</div>';
             return;
           }
 
@@ -72,8 +72,8 @@
           container.appendChild(player);
           await player.ruffle().load(SWF_URL);
         } catch (err) {
-          console.error('Failed to load Infiltrating the Airship SWF:', err);
-          container.innerHTML = '<div class="swf-missing">Unable to start Ruffle player for airship.swf.</div>';
+          console.error('Failed to load Breaking the Bank SWF:', err);
+          container.innerHTML = '<div class="swf-missing">Unable to start Ruffle player for bank.swf.</div>';
         }
       });
     </script>
