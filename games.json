@@ -150,7 +150,7 @@
     "controls": "Mouse / Left-Click",
     "description": "Spin the slot machine, pay off your debt, and build wild synergies in this roguelite horror game.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/clover-pit/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "checkers-club",
