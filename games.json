@@ -144,13 +144,13 @@
     "iframe": "<iframe src=\"./games/people-playground/index.html\" title=\"People Playground\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "turbo-drift",
-    "title": "Turbo Drift",
+    "id": "clover-pit",
+    "title": "CloverPit",
     "category": "Action",
-    "controls": "WASD / Space Brake",
-    "description": "Chain tight corner drifts around hairpin circuits while dodging traffic cones and rivals.",
-    "thumbnail": "",
-    "iframe": ""
+    "controls": "Mouse / Left-Click",
+    "description": "Spin the slot machine, pay off your debt, and build wild synergies in this roguelite horror game.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "checkers-club",
