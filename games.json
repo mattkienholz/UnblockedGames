@@ -153,13 +153,13 @@
     "iframe": "<iframe src=\"./games/clover-pit/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "checkers-club",
-    "title": "Checkers Club",
+    "id": "ddlc",
+    "title": "Doki Doki Literature Club!",
     "category": "Classic",
-    "controls": "Mouse / Tap",
-    "description": "Jump opponent pieces across an 8x8 board and crown kings in classic tabletop play.",
-    "thumbnail": "",
-    "iframe": ""
+    "controls": "Mouse / Left-Click / Space / Enter",
+    "description": "Write poems, get to know the members of the Literature Club, and uncover what lies beneath the surface.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/ddlc/index.html\" title=\"Doki Doki Literature Club!\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "pixel-flappy",
