@@ -95,7 +95,7 @@
     "category": "Classic",
     "controls": "Mouse / Point & Click",
     "description": "Choose from absurd gadgets and disguises to help Henry Stickmin break into a heavily guarded desert vault.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/breakingbank.jpg",
     "iframe": "<iframe src=\"./games/henry-stickmin/bank.html\" title=\"Breaking the Bank\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -104,7 +104,7 @@
     "category": "Classic",
     "controls": "Mouse / Point & Click",
     "description": "Help Henry Stickmin outsmart guards and find a way out of West Mesa Penitentiary across multiple endings.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/escapingprison.png",
     "iframe": "<iframe src=\"./games/henry-stickmin/prison.html\" title=\"Escaping the Prison\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -140,7 +140,7 @@
     "category": "Action",
     "controls": "Mouse / Left-Click / Drag / Space",
     "description": "Experiment with ragdoll physics, contraptions, and weapons in an open 2D sandbox.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/peopleplayground.jpg",
     "iframe": "<iframe src=\"./games/people-playground/index.html\" title=\"People Playground\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -149,7 +149,7 @@
     "category": "Action",
     "controls": "Mouse / Left-Click",
     "description": "Spin the slot machine, pay off your debt, and build wild synergies in this roguelite horror game.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/cloverpit.png",
     "iframe": "<iframe src=\"./games/clover-pit/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
