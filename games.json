@@ -162,13 +162,13 @@
     "iframe": "<iframe src=\"./games/ddlc/index.html\" title=\"Doki Doki Literature Club!\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "pixel-flappy",
-    "title": "Pixel Flappy",
-    "category": "Arcade",
-    "controls": "Space / Click",
-    "description": "Time crisp altitude taps to thread through narrow vertical pipe gaps without clipping.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "rock-leag",
+    "title": "Rock Leag",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / Shift",
+    "description": "Drive rocket-powered cars, pull off aerial flips, and score goals in high-speed arena matches.",
+    "thumbnail": "./games/rl/rocketwasm-logo.png",
+    "iframe": "<iframe src=\"./games/rl/index.html\" title=\"Rock Leag\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "sudoku-grid",
