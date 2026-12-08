@@ -171,13 +171,13 @@
     "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "muck",
-    "title": "Muck",
+    "id": "getting-over-it",
+    "title": "Getting Over It",
     "category": "Action",
-    "controls": "WASD / Mouse / Space / E",
-    "description": "Gather resources, craft weapons, and survive waves of monsters on a procedural island in this roguelike survival port.",
+    "controls": "Mouse / Drag Hammer",
+    "description": "Climb an enormous mountain of surreal obstacles using only a Yosemite hammer and a cauldron.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/muck-webport-main/index.html\" title=\"Muck\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/getting-over-it/index.html\" title=\"Getting Over It\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "laser-defender",
