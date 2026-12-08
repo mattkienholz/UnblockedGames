@@ -171,13 +171,13 @@
     "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "sudoku-grid",
-    "title": "Sudoku Grid",
-    "category": "Puzzle",
-    "controls": "Mouse / Number Keys",
-    "description": "Fill every row, column, and 3x3 box with digits 1 through 9 using clean logic.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "muck",
+    "title": "Muck",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / E",
+    "description": "Gather resources, craft weapons, and survive waves of monsters on a procedural island in this roguelike survival port.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/muck-webport-main/index.html\" title=\"Muck\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "laser-defender",
