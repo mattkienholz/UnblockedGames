@@ -162,13 +162,13 @@
     "iframe": "<iframe src=\"./games/ddlc/index.html\" title=\"Doki Doki Literature Club!\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "rock-leag",
-    "title": "Rock Leag",
+    "id": "raldis-crackhouse",
+    "title": "Raldi's Crackhouse",
     "category": "Action",
-    "controls": "WASD / Mouse / Space / Shift",
-    "description": "Drive rocket-powered cars, pull off aerial flips, and score goals in high-speed arena matches.",
-    "thumbnail": "./games/rl/rocketwasm-logo.png",
-    "iframe": "<iframe src=\"./games/rl/index.html\" title=\"Rock Leag\" loading=\"lazy\" allowfullscreen></iframe>"
+    "controls": "WASD / Mouse / Shift / Space",
+    "description": "Collect notebooks, dodge chaotic characters, and escape the schoolhouse in this Baldi mod WebGL port.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "sudoku-grid",
