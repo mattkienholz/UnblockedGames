@@ -167,7 +167,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Shift / Space",
     "description": "Collect notebooks, dodge chaotic characters, and escape the schoolhouse in this Baldi mod WebGL port.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/raldi.jpg",
     "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
