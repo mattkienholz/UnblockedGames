@@ -180,13 +180,13 @@
     "iframe": "<iframe src=\"./games/getting-over-it/index.html\" title=\"Getting Over It\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "laser-defender",
-    "title": "Laser Defender",
+    "id": "turbo-dismount",
+    "title": "Turbo Dismount",
     "category": "Action",
-    "controls": "Mouse Aim / Click",
-    "description": "Hold the orbital defense line by intercepting descending drone formations with twin cannons.",
-    "thumbnail": "",
-    "iframe": ""
+    "controls": "WASD / Arrow Keys / Space / Mouse",
+    "description": "Launch Mr. Dismount in different vehicles across ramps, obstacles, and traffic to score maximum kinetic damage.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/turbodismount/index.html\" title=\"Turbo Dismount\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "solitaire-deck",
