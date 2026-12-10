@@ -189,13 +189,13 @@
     "iframe": "<iframe src=\"./games/turbodismount/index.html\" title=\"Turbo Dismount\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "solitaire-deck",
-    "title": "Solitaire Deck",
-    "category": "Classic",
-    "controls": "Mouse Drag / Click",
-    "description": "Sort shuffled playing cards into four ascending suit foundations with undo support.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "among-us",
+    "title": "Among Us",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / E",
+    "description": "Complete tasks around the spaceship and figure out who the Impostor is before the crew is eliminated.",
+    "thumbnail": "./games/amongus/banner.jpeg",
+    "iframe": "<iframe src=\"./games/amongus/index.html\" title=\"Among Us\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "tunnel-rush",
