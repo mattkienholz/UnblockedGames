@@ -198,13 +198,13 @@
     "iframe": "<iframe src=\"./games/amongus/index.html\" title=\"Among Us\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "tunnel-rush",
-    "title": "Tunnel Rush",
-    "category": "Arcade",
-    "controls": "Left & Right Arrows",
-    "description": "Roll along a spinning geometric tube and weave past rotating barrier walls at high speed.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "undertale",
+    "title": "Undertale",
+    "category": "Classic",
+    "controls": "Arrow Keys / Z / X / C",
+    "description": "Explore the Underground, dodge bullet-hell attacks, and choose whether to fight or show mercy to every monster you meet.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"https://undertale.sagaofowl.dev/\" title=\"Undertale\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "hex-connect",
