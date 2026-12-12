@@ -72,13 +72,13 @@
     "iframe": "<iframe src=\"./games/mechachameleon/index.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "gta-san-andreas",
-    "title": "GTA: San Andreas (BYO Files)",
+    "id": "gta-3",
+    "title": "GTA III",
     "category": "Action",
     "controls": "WASD / Mouse / Space / F / Shift",
-    "description": "Load your own local GTA: San Andreas game folder directly in the browser to explore Los Santos in WebGL.",
+    "description": "Explore Liberty City, steal cars, and complete missions in this full WebAssembly port of Grand Theft Auto III.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/gtasa/index.html\" title=\"GTA: San Andreas\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/GTA3Web/index.html\" title=\"GTA III\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "caseohs-basics",
