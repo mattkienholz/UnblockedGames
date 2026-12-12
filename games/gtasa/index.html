@@ -5,11 +5,11 @@
     <!-- viewport-fit=cover: a notched phone gives the game its whole screen; the touch layout keeps out of the notch. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#111b1c" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <!-- Added to a phone's home screen, the game opens without the browser's bars, held sideways. -->
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <!-- iOS draws no SVG on the home screen (it would take a snapshot of the page): a square PNG it rounds itself. -->
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -19,39 +19,39 @@
       // The start package is what the play button waits on. Request it with the page
       // rather than once the game's scripts, physics included, have downloaded; boot() takes the response over.
       if (!new URLSearchParams(location.search).has('sceneTest')) {
-        const url = new URL('/play/world-start.scene.bin', location.href).href;
+        const url = new URL('./play/world-start.scene.bin', location.href).href;
         const controller = new AbortController();
         const response = fetch(url, { signal: controller.signal });
         response.catch(() => {});
         window.__startScenePack = { url, response, controller };
       }
     </script>
-    <script type="module" crossorigin src="/assets/game-Caq6Mg8w.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/rolldown-runtime-DK3Fl9T5.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativePhysicalProofs-ChDOku2o.js">
-    <link rel="modulepreload" crossorigin href="/assets/binary-phC4iH5a.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeRandomRange-CP66fL_9.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeMelee-pFN-aKXN.js">
-    <link rel="modulepreload" crossorigin href="/assets/three-BJ0tkHIC.js">
-    <link rel="modulepreload" crossorigin href="/assets/rootMotion-BPOv8GQr.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeDieInCar-CEpriDXn.js">
-    <link rel="modulepreload" crossorigin href="/assets/ScmObjects-ClOxmve_.js">
-    <link rel="modulepreload" crossorigin href="/assets/physics-DiAly8vk.js">
-    <link rel="modulepreload" crossorigin href="/assets/solverGroups-CJOcaAI1.js">
-    <link rel="modulepreload" crossorigin href="/assets/gxt-BCMDwJxO.js">
-    <link rel="modulepreload" crossorigin href="/assets/placement-hPlS7gNy.js">
-    <link rel="modulepreload" crossorigin href="/assets/dxt-CtAjC4aS.js">
-    <link rel="modulepreload" crossorigin href="/assets/uvAnimation-CJOmsKj2.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeCheats-DVFCu6TK.js">
-    <link rel="modulepreload" crossorigin href="/assets/pathNodes-ZkJm-LBx.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeScriptCarNodes-f9mmamxB.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeDecisionMaker-CAQCmDLW.js">
-    <link rel="modulepreload" crossorigin href="/assets/timecycleBoxes-VScoaBO_.js">
-    <link rel="modulepreload" crossorigin href="/assets/img-CVC2RvES.js">
-    <link rel="modulepreload" crossorigin href="/assets/nativeAtan-d08d1tn6.js">
-    <link rel="modulepreload" crossorigin href="/assets/WindowsCrtRandom-dQh1fQJK.js">
-    <link rel="stylesheet" crossorigin href="/assets/game-i4XKjOC5.css">
-    <link rel="preload" href="/assets/rapier_wasm3d_bg-CCK6hj8V.wasm" as="fetch" type="application/wasm" crossorigin="">
+    <script type="module" crossorigin src="./assets/game-Caq6Mg8w.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DK3Fl9T5.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativePhysicalProofs-ChDOku2o.js">
+    <link rel="modulepreload" crossorigin href="./assets/binary-phC4iH5a.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeRandomRange-CP66fL_9.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeMelee-pFN-aKXN.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-BJ0tkHIC.js">
+    <link rel="modulepreload" crossorigin href="./assets/rootMotion-BPOv8GQr.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeDieInCar-CEpriDXn.js">
+    <link rel="modulepreload" crossorigin href="./assets/ScmObjects-ClOxmve_.js">
+    <link rel="modulepreload" crossorigin href="./assets/physics-DiAly8vk.js">
+    <link rel="modulepreload" crossorigin href="./assets/solverGroups-CJOcaAI1.js">
+    <link rel="modulepreload" crossorigin href="./assets/gxt-BCMDwJxO.js">
+    <link rel="modulepreload" crossorigin href="./assets/placement-hPlS7gNy.js">
+    <link rel="modulepreload" crossorigin href="./assets/dxt-CtAjC4aS.js">
+    <link rel="modulepreload" crossorigin href="./assets/uvAnimation-CJOmsKj2.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeCheats-DVFCu6TK.js">
+    <link rel="modulepreload" crossorigin href="./assets/pathNodes-ZkJm-LBx.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeScriptCarNodes-f9mmamxB.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeDecisionMaker-CAQCmDLW.js">
+    <link rel="modulepreload" crossorigin href="./assets/timecycleBoxes-VScoaBO_.js">
+    <link rel="modulepreload" crossorigin href="./assets/img-CVC2RvES.js">
+    <link rel="modulepreload" crossorigin href="./assets/nativeAtan-d08d1tn6.js">
+    <link rel="modulepreload" crossorigin href="./assets/WindowsCrtRandom-dQh1fQJK.js">
+    <link rel="stylesheet" crossorigin href="./assets/game-i4XKjOC5.css">
+    <link rel="preload" href="./assets/rapier_wasm3d_bg-CCK6hj8V.wasm" as="fetch" type="application/wasm" crossorigin="">
   </head>
   <body>
     <div id="app">
