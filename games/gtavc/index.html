@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>GTA: Vice City</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .loader-container {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+        pointer-events: none;
+      }
+      .loader-container[hidden] {
+        display: none !important;
+      }
+      #status {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffc0;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      }
+      #cloud-saves-status {
+        font-size: 13px;
+        color: #c4b5fd;
+      }
+      #progress {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      #move,
+      #look {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50%;
+        z-index: 90;
+        touch-action: none;
+      }
+      #move {
+        left: 0;
+      }
+      #look {
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas class="emscripten" id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
+
+    <div class="loader-container">
+      <div id="cloud-saves-status"></div>
+      <div id="status">Loading...</div>
+      <progress id="progress" value="0" max="100" hidden></progress>
+      <div id="spinner" class="progress-bar-container">
+        <div class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <div class="wasted-container" hidden></div>
+
+    <div class="touch-controls-wrapper">
+      <div id="move"></div>
+      <div id="look"></div>
+      <div class="touch-control menu"></div>
+      <div class="touch-control car getIn"></div>
+      <div class="touch-control run"></div>
+      <div class="touch-control fist"></div>
+      <div class="touch-control drift"></div>
+      <div class="touch-control jump"></div>
+      <div class="touch-control mobile"></div>
+      <div class="touch-control job"></div>
+      <div class="touch-control radio"></div>
+      <div class="touch-control weapon"></div>
+      <div class="touch-control camera"></div>
+      <div class="touch-control horn"></div>
+      <div class="touch-control fireRight"></div>
+      <div class="touch-control fireLeft"></div>
+    </div>
+    <script>
+      (function () {
+        var SPLIT_FILES = {
+          'index.data': 7,
+          'audio/emotion.adf': 3,
+          'audio/espant.adf': 3,
+          'audio/fever.adf': 3,
+          'audio/flash.adf': 3,
+          'audio/kchat.adf': 3,
+          'audio/vcpr.adf': 2,
+          'audio/vrock.adf': 4,
+          'audio/wave.adf': 4,
+          'audio/wild.adf': 4
+        };
+
+        var LOCAL_ASSET_REWRITE = true;
+        var LOCAL_ASSET_BASE = "./";
+        var fetchedLayoutMode = null; // null = auto-detect ('root' vs 'fetched')
+
+        function resolveWithBase(base, path) {
+          var normalizedBase = base.endsWith('/') ? base : base + '/';
+          try {
+            return new URL(path, new URL(normalizedBase, window.location.href)).href;
+          } catch (e) {
+            return normalizedBase + path;
+          }
+        }
+
+        function getLocalCandidates(rawUrl) {
+          if (!LOCAL_ASSET_REWRITE || !rawUrl || typeof rawUrl !== 'string') return null;
+
+          var resolved;
+          try {
+            resolved = new URL(rawUrl, window.location.href);
+          } catch (e) {
+            return null;
+          }
+
+          if (resolved.protocol !== 'http:' && resolved.protocol !== 'https:') {
+            return null;
+          }
+
+          var rest = null;
+          if (resolved.origin !== window.location.origin) {
+            rest = resolved.pathname.replace(/^\/+/, '').replace(/^vcsky\//i, '');
+          } else {
+            var baseDir = new URL('./', window.location.href).pathname;
+            if (resolved.pathname.indexOf(baseDir) === 0) {
+              var relPath = resolved.pathname.slice(baseDir.length);
+              if (/^fetched\//i.test(relPath)) {
+                rest = relPath;
+              }
+            }
+          }
+
+          if (rest === null) return null;
+
+          var base = LOCAL_ASSET_BASE.endsWith('/') ? LOCAL_ASSET_BASE : LOCAL_ASSET_BASE + '/';
+          var baseEndsWithFetched = /\/fetched\/$/i.test(base) || /^(\.\/)?fetched\/$/i.test(base);
+
+          if (/^fetched\//i.test(rest)) {
+            var strippedRest = rest.slice(8);
+            var rootCandidate = resolveWithBase(base, strippedRest);
+            if (baseEndsWithFetched) {
+              return [rootCandidate];
+            }
+            var fetchedCandidate = resolveWithBase(base, rest);
+            if (fetchedLayoutMode === 'root') return [rootCandidate];
+            if (fetchedLayoutMode === 'fetched') return [fetchedCandidate];
+            return [rootCandidate, fetchedCandidate];
+          }
+
+          return [resolveWithBase(base, rest)];
+        }
+
+        function rewriteAssetUrl(rawUrl) {
+          var candidates = getLocalCandidates(rawUrl);
+          return candidates ? candidates[0] : rawUrl;
+        }
+
+        var origFetch = window.fetch.bind(window);
+        var assembledCache = new Map();
+
+        async function fetchLocalCandidates(candidates, init) {
+          var res = await origFetch(candidates[0], init);
+          if (res.ok) {
+            if (candidates.length > 1 && fetchedLayoutMode === null) {
+              fetchedLayoutMode = 'root';
+            }
+            return res;
+          }
+          if (candidates.length > 1) {
+            var fallbackRes = await origFetch(candidates[1], init);
+            if (fallbackRes.ok && fetchedLayoutMode === null) {
+              fetchedLayoutMode = 'fetched';
+            }
+            return fallbackRes;
+          }
+          return res;
+        }
+
+        function matchSplitTarget(rawUrl) {
+          if (!rawUrl || typeof rawUrl !== 'string') return null;
+          var resolved;
+          try {
+            resolved = new URL(rawUrl, window.location.href);
+          } catch (e) {
+            return null;
+          }
+          var pathname = resolved.pathname.toLowerCase();
+          var keys = Object.keys(SPLIT_FILES);
+          for (var i = 0; i < keys.length; i++) {
+            var key = keys[i];
+            if (pathname === '/' + key || pathname.endsWith('/' + key)) {
+              return {
+                key: key,
+                count: SPLIT_FILES[key],
+                baseUrl: new URL(key, window.location.href).href
+              };
+            }
+          }
+          return null;
+        }
+
+        function streamParts(baseUrl, count) {
+          var partIndex = 1;
+          var activeReader = null;
+          return new ReadableStream({
+            async pull(controller) {
+              while (true) {
+                if (!activeReader) {
+                  if (partIndex > count) {
+                    controller.close();
+                    return;
+                  }
+                  var partUrl = baseUrl + '.part' + partIndex;
+                  partIndex += 1;
+                  var res = await origFetch(partUrl);
+                  if (!res.ok) {
+                    throw new Error('Failed to load ' + partUrl + ' (' + res.status + ')');
+                  }
+                  if (!res.body) {
+                    var buf = new Uint8Array(await res.arrayBuffer());
+                    controller.enqueue(buf);
+                    return;
+                  }
+                  activeReader = res.body.getReader();
+                }
+                var chunk = await activeReader.read();
+                if (chunk.done) {
+                  activeReader = null;
+                  continue;
+                }
+                controller.enqueue(chunk.value);
+                return;
+              }
+            },
+            cancel(reason) {
+              if (activeReader && activeReader.cancel) {
+                return activeReader.cancel(reason);
+              }
+            }
+          });
+        }
+
+        function loadCombinedBuffer(match) {
+          if (assembledCache.has(match.key)) {
+            return assembledCache.get(match.key);
+          }
+          var promise = (async function () {
+            var firstRes = await origFetch(match.baseUrl + '.part1');
+            if (!firstRes.ok) {
+              var directRes = await origFetch(match.baseUrl);
+              if (directRes.ok) {
+                return directRes.arrayBuffer();
+              }
+              throw new Error('HTTP ' + firstRes.status + ' loading ' + firstRes.url);
+            }
+            var partPromises = [firstRes.arrayBuffer()];
+            for (var i = 2; i <= match.count; i++) {
+              partPromises.push(
+                origFetch(match.baseUrl + '.part' + i).then(function (r) {
+                  if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + r.url);
+                  return r.arrayBuffer();
+                })
+              );
+            }
+            var buffers = await Promise.all(partPromises);
+            var total = 0;
+            for (var j = 0; j < buffers.length; j++) {
+              total += buffers[j].byteLength;
+            }
+            var combined = new Uint8Array(total);
+            var offset = 0;
+            for (var k = 0; k < buffers.length; k++) {
+              combined.set(new Uint8Array(buffers[k]), offset);
+              offset += buffers[k].byteLength;
+            }
+            return combined.buffer;
+          })();
+          assembledCache.set(match.key, promise);
+          return promise;
+        }
+
+        function sliceByRange(buffer, rangeHeader) {
+          var total = buffer.byteLength;
+          if (!rangeHeader) {
+            return { status: 200, statusText: 'OK', slice: buffer, headers: { 'Content-Length': String(total) } };
+          }
+          var m = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+          if (!m) {
+            return { status: 200, statusText: 'OK', slice: buffer, headers: { 'Content-Length': String(total) } };
+          }
+          var start = m[1] ? parseInt(m[1], 10) : 0;
+          var end = m[2] ? Math.min(parseInt(m[2], 10), total - 1) : total - 1;
+          var sliced = buffer.slice(start, end + 1);
+          return {
+            status: 206,
+            statusText: 'Partial Content',
+            slice: sliced,
+            headers: {
+              'Content-Length': String(sliced.byteLength),
+              'Content-Range': 'bytes ' + start + '-' + end + '/' + total,
+              'Accept-Ranges': 'bytes'
+            }
+          };
+        }
+
+        window.fetch = function (input, init) {
+          var url = typeof input === 'string' ? input : (input && input.url);
+          var match = matchSplitTarget(url);
+          if (!match) {
+            var candidates = getLocalCandidates(url);
+            if (candidates) {
+              if (candidates.length > 1) {
+                return fetchLocalCandidates(candidates, init);
+              }
+              if (candidates[0] !== url) {
+                input = typeof input === 'string' ? candidates[0] : new Request(candidates[0], input);
+              }
+            }
+            return origFetch(input, init);
+          }
+
+          if (match.key === 'index.data') {
+            var stream = streamParts(match.baseUrl, match.count);
+            return Promise.resolve(
+              new Response(stream, {
+                status: 200,
+                headers: { 'Content-Type': 'application/octet-stream' }
+              })
+            );
+          }
+
+          var reqHeaders = (init && init.headers) || (input instanceof Request ? input.headers : null);
+          var range = reqHeaders && typeof reqHeaders.get === 'function'
+            ? reqHeaders.get('Range')
+            : (reqHeaders && (reqHeaders.Range || reqHeaders.range));
+
+          return loadCombinedBuffer(match).then(function (buffer) {
+            var ranged = sliceByRange(buffer, range);
+            return new Response(ranged.slice, {
+              status: ranged.status,
+              statusText: ranged.statusText,
+              headers: Object.assign({ 'Content-Type': 'application/octet-stream' }, ranged.headers)
+            });
+          });
+        };
+
+        var OrigXHR = window.XMLHttpRequest;
+        var origOpen = OrigXHR.prototype.open;
+        var origSetHeader = OrigXHR.prototype.setRequestHeader;
+        var origSend = OrigXHR.prototype.send;
+
+        OrigXHR.prototype.open = function (method, url, async) {
+          var candidates = getLocalCandidates(url);
+          var targetUrl = candidates ? candidates[0] : rewriteAssetUrl(url);
+          this._vcSplitMatch = async !== false ? matchSplitTarget(targetUrl) : null;
+          this._vcLocalCandidates = (!this._vcSplitMatch && async !== false && candidates && candidates.length > 1)
+            ? candidates
+            : null;
+          this._vcMethod = (method || 'GET').toUpperCase();
+          this._vcUrl = targetUrl;
+          this._vcHeaders = {};
+          var args = Array.prototype.slice.call(arguments);
+          args[1] = targetUrl;
+          return origOpen.apply(this, args);
+        };
+
+        OrigXHR.prototype.setRequestHeader = function (name, value) {
+          if (this._vcSplitMatch || this._vcLocalCandidates) {
+            this._vcHeaders[String(name).toLowerCase()] = value;
+          }
+          return origSetHeader.apply(this, arguments);
+        };
+
+        function deliverMockXhr(xhr, status, statusText, responseBody, responseUrl, headersObj, loadedBytes) {
+          Object.defineProperties(xhr, {
+            readyState: { value: 4, configurable: true },
+            status: { value: status, configurable: true },
+            statusText: { value: statusText, configurable: true },
+            response: { value: responseBody, configurable: true },
+            responseURL: { value: responseUrl, configurable: true }
+          });
+
+          xhr.getResponseHeader = function (name) {
+            var key = Object.keys(headersObj).find(function (h) {
+              return h.toLowerCase() === String(name).toLowerCase();
+            });
+            return key ? headersObj[key] : null;
+          };
+
+          xhr.getAllResponseHeaders = function () {
+            return Object.keys(headersObj)
+              .map(function (k) { return k + ': ' + headersObj[k]; })
+              .join('\r\n');
+          };
+
+          xhr.dispatchEvent(new ProgressEvent('progress', {
+            lengthComputable: loadedBytes > 0,
+            loaded: loadedBytes,
+            total: loadedBytes
+          }));
+          xhr.dispatchEvent(new Event('readystatechange'));
+          xhr.dispatchEvent(new ProgressEvent('load', {
+            lengthComputable: loadedBytes > 0,
+            loaded: loadedBytes,
+            total: loadedBytes
+          }));
+        }
+
+        OrigXHR.prototype.send = function (bodyArg) {
+          var xhr = this;
+          var match = xhr._vcSplitMatch;
+          if (match) {
+            loadCombinedBuffer(match)
+              .then(function (buffer) {
+                var ranged = sliceByRange(buffer, xhr._vcHeaders['range']);
+                var body = xhr._vcMethod === 'HEAD' ? new ArrayBuffer(0) : ranged.slice;
+                var resp = xhr.responseType === 'text' ? '' : body;
+                deliverMockXhr(xhr, ranged.status, ranged.statusText, resp, match.baseUrl, ranged.headers, body.byteLength);
+              })
+              .catch(function (err) {
+                console.error('Failed to assemble split asset:', match.key, err);
+                Object.defineProperties(xhr, {
+                  readyState: { value: 4, configurable: true },
+                  status: { value: 500, configurable: true },
+                  statusText: { value: 'Error', configurable: true }
+                });
+                xhr.dispatchEvent(new Event('readystatechange'));
+                xhr.dispatchEvent(new ProgressEvent('error'));
+              });
+            return;
+          }
+
+          var localCandidates = xhr._vcLocalCandidates;
+          if (!localCandidates) {
+            return origSend.apply(this, arguments);
+          }
+
+          var fetchInit = {
+            method: xhr._vcMethod || 'GET',
+            headers: xhr._vcHeaders
+          };
+          if (bodyArg != null && xhr._vcMethod !== 'GET' && xhr._vcMethod !== 'HEAD') {
+            fetchInit.body = bodyArg;
+          }
+
+          fetchLocalCandidates(localCandidates, fetchInit)
+            .then(async function (res) {
+              var headersObj = {};
+              res.headers.forEach(function (val, key) {
+                headersObj[key] = val;
+              });
+              var respValue;
+              var loadedBytes = 0;
+              if (xhr.responseType === 'text' || xhr.responseType === '') {
+                respValue = xhr._vcMethod === 'HEAD' ? '' : await res.text();
+                loadedBytes = respValue.length;
+              } else {
+                var buf = xhr._vcMethod === 'HEAD' ? new ArrayBuffer(0) : await res.arrayBuffer();
+                loadedBytes = buf.byteLength;
+                respValue = xhr.responseType === 'blob'
+                  ? new Blob([buf], { type: headersObj['content-type'] || 'application/octet-stream' })
+                  : buf;
+              }
+              deliverMockXhr(xhr, res.status, res.statusText, respValue, res.url || localCandidates[0], headersObj, loadedBytes);
+            })
+            .catch(function (err) {
+              console.error('Failed to load local asset:', localCandidates[0], err);
+              Object.defineProperties(xhr, {
+                readyState: { value: 4, configurable: true },
+                status: { value: 0, configurable: true },
+                statusText: { value: 'Error', configurable: true }
+              });
+              xhr.dispatchEvent(new Event('readystatechange'));
+              xhr.dispatchEvent(new ProgressEvent('error'));
+            });
+        };
+
+        if (typeof window.Audio === 'function') {
+          var OrigAudio = window.Audio;
+          window.Audio = function (src) {
+            return new OrigAudio(src ? rewriteAssetUrl(src) : src);
+          };
+          window.Audio.prototype = OrigAudio.prototype;
+        }
+
+        if (typeof HTMLMediaElement !== 'undefined') {
+          var srcDesc = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'src');
+          if (srcDesc && srcDesc.set) {
+            Object.defineProperty(HTMLMediaElement.prototype, 'src', {
+              configurable: true,
+              enumerable: srcDesc.enumerable,
+              get: srcDesc.get,
+              set: function (val) {
+                return srcDesc.set.call(this, val ? rewriteAssetUrl(String(val)) : val);
+              }
+            });
+          }
+        }
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          localStorage.setItem('vcsky.haveOriginalGame', 'true');
+        } catch (e) {}
+
+        function unlockAudioContext() {
+          var ac = window.Module && window.Module.SDL2 && window.Module.SDL2.audioContext;
+          if (ac && ac.state === 'suspended' && typeof ac.resume === 'function') {
+            ac.resume().catch(function () {});
+          }
+        }
+        window.addEventListener('pointerdown', unlockAudioContext, true);
+        window.addEventListener('keydown', unlockAudioContext, true);
+        window.addEventListener('click', unlockAudioContext, true);
+      })();
+    </script>
+    <script src="idbfs.js"></script>
+    <script src="gamepademulator.js"></script>
+    <script src="game.js"></script>
+    <script>
+      (function () {
+        var loader = document.querySelector('.loader-container');
+        if (!loader || typeof window.setStatus !== 'function') return;
+        var origSetStatus = window.setStatus;
+        window.setStatus = function (text) {
+          origSetStatus(text);
+          if (!text && document.body.classList.contains('gameIsStarted')) {
+            loader.hidden = true;
+            loader.style.display = 'none';
+          }
+        };
+      })();
+    </script>
+  </body>
+</html>
