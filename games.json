@@ -207,13 +207,13 @@
     "iframe": "<iframe src=\"https://undertale.sagaofowl.dev/\" title=\"Undertale\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "hex-connect",
-    "title": "Hex Connect",
-    "category": "Puzzle",
-    "controls": "Mouse / Drag",
-    "description": "Link matching colored nodes across a hexagonal grid without crossing active paths.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "gta-san-andreas",
+    "title": "GTA: San Andreas",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / F / Shift",
+    "description": "Explore Los Santos, drive vehicles, and interact with pedestrians in this WebGL port of Grand Theft Auto: San Andreas.",
+    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "iframe": "<iframe src=\"./games/gtasa/index.html\" title=\"GTA: San Andreas\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "shadow-ninja",
