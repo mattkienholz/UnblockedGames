@@ -77,7 +77,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore Liberty City, steal cars, and complete missions in this full WebAssembly port of Grand Theft Auto III.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/GTA-III.jpg",
     "iframe": "<iframe src=\"./games/GTA3Web/index.html\" title=\"GTA III\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -176,7 +176,7 @@
     "category": "Action",
     "controls": "Mouse / Drag Hammer",
     "description": "Climb an enormous mountain of surreal obstacles using only a Yosemite hammer and a cauldron.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/overit.jpg",
     "iframe": "<iframe src=\"./games/getting-over-it/index.html\" title=\"Getting Over It\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -185,7 +185,7 @@
     "category": "Action",
     "controls": "WASD / Arrow Keys / Space / Mouse",
     "description": "Launch Mr. Dismount in different vehicles across ramps, obstacles, and traffic to score maximum kinetic damage.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/turbodismount.jpg",
     "iframe": "<iframe src=\"./games/turbodismount/index.html\" title=\"Turbo Dismount\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -212,7 +212,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore 1980s Vice City, drive vehicles, listen to the radio, and complete missions in this WebAssembly port of Grand Theft Auto: Vice City.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/gtavc",
     "iframe": "<iframe src=\"./games/gtavc/index.html\" title=\"GTA: Vice City\" loading=\"lazy\" allowfullscreen></iframe>"
 
   },
