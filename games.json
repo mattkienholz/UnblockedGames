@@ -217,13 +217,13 @@
 
   },
   {
-    "id": "shadow-ninja",
-    "title": "Shadow Ninja",
-    "category": "Action",
-    "controls": "WASD / J to Dash",
-    "description": "Wall-jump between tower shafts, deflect shurikens, and clear stealth rooftops.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "fnaf-world",
+    "title": "FNaF World",
+    "category": "RPG",
+    "controls": "WASD / Arrow Keys / Mouse",
+    "description": "Build a party of Five Nights at Freddy's animatronics, explore Animatronica, and battle enemies in turn-based RPG combat.",
+    "thumbnail": "./src/assets/images/fnaf-world.png",
+    "iframe": "<iframe src=\"./games/fnaf world/index.html\" title=\"FNaF World\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "chess-arena",
