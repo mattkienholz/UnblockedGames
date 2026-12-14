@@ -131,7 +131,7 @@
     "category": "Classic",
     "controls": "Mouse / Point & Click",
     "description": "Break out of the frozen high-security Wall prison using quick reactions, disguises, and chaotic choices.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/fleeingthecomplex.png",
     "iframe": "<iframe src=\"./games/henry-stickmin/complex.html\" title=\"Fleeing the Complex\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
