@@ -212,7 +212,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore 1980s Vice City, drive vehicles, listen to the radio, and complete missions in this WebAssembly port of Grand Theft Auto: Vice City.",
-    "thumbnail": "./src/assets/images/gtavc",
+    "thumbnail": "./src/assets/images/gtavc.png",
     "iframe": "<iframe src=\"./games/gtavc/index.html\" title=\"GTA: Vice City\" loading=\"lazy\" allowfullscreen></iframe>"
 
   },
