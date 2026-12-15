@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./runner.svg" />
+    <title>Andy's Apple Farm</title>
+    <style>
+      @keyframes rotation {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      html { background: #000; }
+      body {
+        font-family: arial;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        min-width: 100vw;
+        background-color: black;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        place-items: center;
+      }
+      body.scrollingDisabled { overflow: hidden; }
+      .emscripten { padding-right: 0; display: block; }
+      div.emscripten {
+        text-align: center;
+        font-family: "Lucida Console", Monaco, monospace;
+      }
+      canvas.emscripten {
+        display: none;
+        background-color: black;
+        transition: opacity 5s ease-in;
+        opacity: 0;
+        filter: blur(0) grayscale(0);
+        image-rendering: pixelated;
+      }
+      canvas.active {
+        animation-name: fadeIn;
+        animation-duration: 2s;
+        opacity: 1;
+      }
+      canvas.paused {
+        animation-name: blur;
+        animation-duration: 0.5s;
+        filter: blur(2px) grayscale(1);
+      }
+      canvas.unpaused { animation-name: none; }
+      canvas.animatedSizeTransitions { transition: width 0.3s ease, height 0.3s ease; }
+      @keyframes fadeIn { 0% { opacity: 0; } 100% { opacity: 1; } }
+      @keyframes blur { 0% { filter: blur(0) grayscale(0); } 100% { filter: blur(2px) grayscale(1); } }
+      .spinner {
+        height: 30px;
+        width: 30px;
+        animation: rotation 0.8s linear infinite;
+        border: 5px solid #bdff00;
+        border-top: 5px solid #719900;
+        border-radius: 100%;
+      }
+      #status {
+        display: inline-block;
+        vertical-align: top;
+        font-weight: bold;
+        color: white;
+      }
+      #progress {
+        width: 250px;
+        height: 10px;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 5px;
+      }
+      progress[value]::-webkit-progress-bar {
+        background-color: #8492a6;
+        height: 10px;
+        border-radius: 15px;
+      }
+      progress[value]::-webkit-progress-value {
+        background-image: -webkit-linear-gradient(left, #719900, #bdff00);
+        height: 10px;
+        border-radius: 15px;
+      }
+      div.loading {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        pointer-events: none;
+      }
+      div.loading > * { padding: 10px; margin: 10px; }
+      .output-container { text-align: center; margin-top: auto; display: none; }
+      .output-button {
+        border: none;
+        width: 200px;
+        height: 25px;
+        margin: 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        background-color: black;
+        color: white;
+        outline-color: #20c20e;
+        outline-style: dashed;
+        font-family: "Lucida Console", Monaco, monospace;
+      }
+      #output { display: none; }
+      #message-container { display: none; }
+      #pauseMenuContainer[hidden] { display: none !important; opacity: 0; }
+    </style>
+    <script>
+      (function () {
+        function rewriteUrl(url) {
+          if (typeof url === 'string' && url.includes('cdn.jsdelivr.net')) {
+            return './' + url.split('/').pop().split('?')[0];
+          }
+          return url;
+        }
+
+        const origFetch = window.fetch.bind(window);
+        let mergedGameUnxPromise = null;
+        function mergeGameUnx() {
+          if (mergedGameUnxPromise) return mergedGameUnxPromise;
+          mergedGameUnxPromise = (async () => {
+            const parts = [];
+            let total = 0;
+            for (let i = 1; i <= 9; i++) {
+              const res = await origFetch('./game.unx.part' + i);
+              if (!res.ok) throw new Error('Failed to load game.unx.part' + i);
+              const buf = await res.arrayBuffer();
+              parts.push(new Uint8Array(buf));
+              total += buf.byteLength;
+              const statusEl = document.getElementById('status');
+              if (statusEl) statusEl.textContent = 'Downloading data (' + i + '/9)...';
+            }
+            const merged = new Uint8Array(total);
+            let offset = 0;
+            for (const chunk of parts) {
+              merged.set(chunk, offset);
+              offset += chunk.byteLength;
+            }
+            return merged.buffer;
+          })();
+          return mergedGameUnxPromise;
+        }
+
+        window.fetch = async function (input, init) {
+          const rawUrl = typeof input === 'string' ? input : (input && input.url) || '';
+          const url = rewriteUrl(rawUrl);
+          if (url === 'game.unx' || url.endsWith('/game.unx')) {
+            const buf = await mergeGameUnx();
+            return new Response(buf, { status: 200, headers: { 'Content-Type': 'application/octet-stream' } });
+          }
+          return origFetch(url, init);
+        };
+
+        const origXhrOpen = XMLHttpRequest.prototype.open;
+        const origXhrSend = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+          this._localUrl = rewriteUrl(url);
+          return origXhrOpen.call(this, method, this._localUrl, ...rest);
+        };
+        XMLHttpRequest.prototype.send = function (...args) {
+          const xhr = this;
+          const url = xhr._localUrl || '';
+          if (url === 'game.unx' || url.endsWith('/game.unx')) {
+            mergeGameUnx().then(buf => {
+              Object.defineProperty(xhr, 'readyState', { value: 4, configurable: true });
+              Object.defineProperty(xhr, 'status', { value: 200, configurable: true });
+              Object.defineProperty(xhr, 'statusText', { value: 'OK', configurable: true });
+              Object.defineProperty(xhr, 'response', { value: buf, configurable: true });
+              xhr.dispatchEvent(new Event('readystatechange'));
+              xhr.dispatchEvent(new Event('load'));
+              xhr.dispatchEvent(new Event('loadend'));
+            });
+            return;
+          }
+          return origXhrSend.apply(this, args);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <canvas
+      class="emscripten"
+      id="canvas"
+      oncontextmenu="event.preventDefault()"
+      tabindex="-1"
+    ></canvas>
+
+    <div id="pauseMenuContainer" hidden>
+      <div id="pauseMenuBorder">
+        <div id="pauseMenu">
+          <button id="resumeButton" onclick="resume()">Resume</button>
+          <button id="quitButton" onclick="quitIfSupported()">Quit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="loading">
+      <div class="spinner" id="spinner"></div>
+      <div class="emscripten" id="status">Downloading...</div>
+      <progress value="0" max="100" id="progress" hidden="1"></progress>
+    </div>
+
+    <div class="output-container" id="output-container">
+      <button class="output-button" onclick="toggleConsole()">Toggle Console</button>
+      <button class="output-button" id="QRButton" onclick="toggleQRCode()">Toggle QRCode</button>
+      <button class="output-button" id="QR2Button" onclick="toggleQRCode2()">Toggle QRCode2</button>
+      <button class="output-button" id="clearConsoleButton" onclick="clearConsole()">Clear Console</button>
+      <button class="output-button" id="statsButton" onclick="toggleStats()">Toggle Stats</button>
+      <textarea id="output" rows="8"></textarea>
+    </div>
+
+    <div id="message-container">
+      <div id="messages"></div>
+    </div>
+
+    <script async type="text/javascript" src="./index.js"></script>
+    <script async type="text/javascript" src="./runner.js"></script>
+  </body>
+</html>
