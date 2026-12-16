@@ -226,13 +226,13 @@
     "iframe": "<iframe src=\"./games/fnaf world/index.html\" title=\"FNaF World\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "chess-arena",
-    "title": "Chess Arena",
-    "category": "Classic",
-    "controls": "Mouse / Tap",
-    "description": "Play full standard chess rules with legal move highlights and local two-player mode.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "andys-apple-farm",
+    "title": "Andy's Apple Farm",
+    "category": "Horror",
+    "controls": "WASD / Arrow Keys / Mouse / Z / Enter",
+    "description": "Play through retro educational mini-games on Andy's farm and uncover the dark secrets hidden beneath the surface.",
+    "thumbnail": "./src/assets/images/andys-apple-farm.png",
+    "iframe": "<iframe src=\"./games/andys-apple-farm/index.html\" title=\"Andy's Apple Farm\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "coin-dash",
