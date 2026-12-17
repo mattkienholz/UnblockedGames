@@ -37,10 +37,6 @@ export default defineConfig(() => {
           if (fs.existsSync(rootGamesDir)) {
             fs.cpSync(rootGamesDir, path.resolve(distDir, 'games'), {recursive: true, force: true});
           }
-          const rootWebportSw = path.resolve(__dirname, 'webport-sw.js');
-          if (fs.existsSync(rootWebportSw)) {
-            fs.copyFileSync(rootWebportSw, path.resolve(distDir, 'webport-sw.js'));
-          }
         },
       },
     ],
@@ -50,10 +46,6 @@ export default defineConfig(() => {
       },
     },
     server: {
-      headers: {
-        'Cross-Origin-Opener-Policy': 'same-origin',
-        'Cross-Origin-Embedder-Policy': 'credentialless',
-      },
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

@@ -45,19 +45,12 @@ const state = {
   customBgUrl: null,
   customBgMuted: true,
   pendingBg: null,
-  addModalMode: 'link',
-  titleManuallyEdited: false,
-  pendingWebPort: null,
-  activeWebPortBlobUrls: [],
-  webPortSwStatus: 'unknown',
-  mountNonce: 0,
 };
 
 const els = {
   navLinks: Array.from(document.querySelectorAll('[data-nav]')),
   randomBtn: document.getElementById('random-game-btn'),
   playFeaturedBtn: document.getElementById('play-featured-btn'),
-  heroAddBtn: document.getElementById('hero-add-btn'),
   inspectJsonBtn: document.getElementById('inspect-json-btn'),
   heroSpotlight: document.getElementById('hero-spotlight'),
   spotlightImg: document.getElementById('spotlight-img'),
@@ -68,7 +61,6 @@ const els = {
   playerSection: document.getElementById('player-section'),
   playerTitle: document.getElementById('player-title'),
   playerMeta: document.getElementById('player-meta'),
-  playerCoiNotice: document.getElementById('player-coi-notice'),
   playerStage: document.getElementById('player-stage'),
   playerDescription: document.getElementById('player-description'),
   playerFavBtn: document.getElementById('player-fav-btn'),
@@ -84,39 +76,7 @@ const els = {
   gamesGrid: document.getElementById('games-grid'),
   catalogMore: document.getElementById('catalog-more'),
   loadMoreBtn: document.getElementById('load-more-btn'),
-  footerAddBtn: document.getElementById('footer-add-btn'),
   footerJsonBtn: document.getElementById('footer-json-btn'),
-  addModal: document.getElementById('add-modal'),
-  addModalTitle: document.getElementById('add-modal-title'),
-  addModalSubtitle: document.getElementById('add-modal-subtitle'),
-  addModalClose: document.getElementById('add-modal-close'),
-  addCancelBtn: document.getElementById('add-cancel-btn'),
-  addSubmitBtn: document.getElementById('add-submit-btn'),
-  addGameForm: document.getElementById('add-game-form'),
-  addModeTabs: Array.from(document.querySelectorAll('[data-add-mode]')),
-  addLinkPane: document.getElementById('add-link-pane'),
-  addWebportPane: document.getElementById('add-webport-pane'),
-  pasteLinkBtn: document.getElementById('paste-link-btn'),
-  linkPreviewStatus: document.getElementById('link-preview-status'),
-  webportDropzone: document.getElementById('webport-dropzone'),
-  webportEmptyState: document.getElementById('webport-empty-state'),
-  webportSummaryState: document.getElementById('webport-summary-state'),
-  webportFolderName: document.getElementById('webport-folder-name'),
-  webportFolderStats: document.getElementById('webport-folder-stats'),
-  webportChangeBtn: document.getElementById('webport-change-btn'),
-  webportEntryRow: document.getElementById('webport-entry-row'),
-  webportEntrySelect: document.getElementById('webport-entry-select'),
-  pickWebportFolderBtn: document.getElementById('pick-webport-folder-btn'),
-  pickWebportFileBtn: document.getElementById('pick-webport-file-btn'),
-  webportFolderInput: document.getElementById('webport-folder-input'),
-  webportFileInput: document.getElementById('webport-file-input'),
-  addExtraDetails: document.getElementById('add-extra-details'),
-  gameTitleInput: document.getElementById('game-title-input'),
-  gameCategoryInput: document.getElementById('game-category-input'),
-  gameControlsInput: document.getElementById('game-controls-input'),
-  gameIframeInput: document.getElementById('game-iframe-input'),
-  gameDescInput: document.getElementById('game-desc-input'),
-  addFormError: document.getElementById('add-form-error'),
   jsonModal: document.getElementById('json-modal'),
   jsonModalClose: document.getElementById('json-modal-close'),
   jsonPreviewCode: document.getElementById('json-preview-code'),
@@ -492,7 +452,9 @@ function hydrateLocalState() {
   state.playCounts = plays && typeof plays === 'object' ? plays : {};
 
   const custom = readStorageJson(STORAGE_KEYS.customGames, []);
-  state.customGames = Array.isArray(custom) ? custom : [];
+  state.customGames = Array.isArray(custom)
+    ? custom.filter((item) => item && item.sourceType !== 'webport' && Boolean(extractSafeIframeSrc(item.iframe)))
+    : [];
 
   const overrides = readStorageJson(STORAGE_KEYS.iframeOverrides, {});
   state.iframeOverrides = overrides && typeof overrides === 'object' ? overrides : {};
@@ -510,597 +472,9 @@ function getGameById(id) {
   return getAllGames().find((game) => game.id === id) || null;
 }
 
-const WEBPORT_DB_NAME = 'pocketarcade_webports_db_v1';
-const WEBPORT_STORE_NAME = 'files';
-const WEBPORT_VIRTUAL_PREFIX = './__custom-webports__/';
-
-const WEBPORT_MIME_BY_EXT = {
-  html: 'text/html',
-  htm: 'text/html',
-  js: 'application/javascript',
-  mjs: 'application/javascript',
-  cjs: 'application/javascript',
-  css: 'text/css',
-  json: 'application/json',
-  tmj: 'application/json',
-  tmx: 'application/xml',
-  wasm: 'application/wasm',
-  svg: 'image/svg+xml',
-  png: 'image/png',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  gif: 'image/gif',
-  webp: 'image/webp',
-  avif: 'image/avif',
-  ico: 'image/x-icon',
-  mp3: 'audio/mpeg',
-  wav: 'audio/wav',
-  ogg: 'audio/ogg',
-  opus: 'audio/opus',
-  m4a: 'audio/mp4',
-  mp4: 'video/mp4',
-  webm: 'video/webm',
-  woff: 'font/woff',
-  woff2: 'font/woff2',
-  ttf: 'font/ttf',
-  otf: 'font/otf',
-  swf: 'application/x-shockwave-flash',
-  xml: 'application/xml',
-  txt: 'text/plain',
-  data: 'application/octet-stream',
-  pck: 'application/octet-stream',
-  win: 'application/octet-stream',
-  unx: 'application/octet-stream',
-  ios: 'application/octet-stream',
-  droid: 'application/octet-stream',
-  wad: 'application/octet-stream',
-  mem: 'application/octet-stream',
-  unityweb: 'application/octet-stream',
-};
-
-function openWebPortDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === 'undefined') {
-      reject(new Error('IndexedDB unavailable'));
-      return;
-    }
-    const request = indexedDB.open(WEBPORT_DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(WEBPORT_STORE_NAME)) {
-        const store = db.createObjectStore(WEBPORT_STORE_NAME, { keyPath: 'key' });
-        store.createIndex('by_port', 'portId', { unique: false });
-      }
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function saveWebPortFiles(portId, entries, onProgress = null) {
-  const db = await openWebPortDb();
-  try {
-    const BATCH_SIZE = 32;
-    let savedCount = 0;
-    for (let i = 0; i < entries.length; i += BATCH_SIZE) {
-      const chunk = entries.slice(i, i + BATCH_SIZE);
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(WEBPORT_STORE_NAME, 'readwrite');
-        const store = tx.objectStore(WEBPORT_STORE_NAME);
-        for (const item of chunk) {
-          store.put({
-            key: `${portId}/${item.path}`,
-            portId,
-            path: item.path,
-            type: item.file.type || '',
-            blob: item.file,
-          });
-        }
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-      savedCount += chunk.length;
-      if (typeof onProgress === 'function') {
-        onProgress(savedCount, entries.length);
-      }
-    }
-  } finally {
-    db.close();
-  }
-}
-
-async function loadWebPortFiles(portId) {
-  const db = await openWebPortDb();
-  try {
-    return await new Promise((resolve, reject) => {
-      const tx = db.transaction(WEBPORT_STORE_NAME, 'readonly');
-      const index = tx.objectStore(WEBPORT_STORE_NAME).index('by_port');
-      const req = index.getAll(IDBKeyRange.only(portId));
-      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-      req.onerror = () => reject(req.error);
-    });
-  } finally {
-    db.close();
-  }
-}
-
-async function deleteWebPortFiles(portId) {
-  if (!portId) {
-    return;
-  }
-  try {
-    const db = await openWebPortDb();
-    try {
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(WEBPORT_STORE_NAME, 'readwrite');
-        const index = tx.objectStore(WEBPORT_STORE_NAME).index('by_port');
-        const cursorReq = index.openCursor(IDBKeyRange.only(portId));
-        cursorReq.onsuccess = () => {
-          const cursor = cursorReq.result;
-          if (!cursor) {
-            return;
-          }
-          cursor.delete();
-          cursor.continue();
-        };
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    } finally {
-      db.close();
-    }
-  } catch {
-    // Ignore storage cleanup errors
-  }
-}
-
-let webPortSwCheckPromise = null;
-
-function probeWebPortServiceWorker() {
-  return new Promise((resolve) => {
-    const probeFrame = document.createElement('iframe');
-    probeFrame.style.display = 'none';
-    probeFrame.setAttribute('aria-hidden', 'true');
-
-    let settled = false;
-    const finish = (ok) => {
-      if (settled) {
-        return;
-      }
-      settled = true;
-      window.removeEventListener('message', onMessage);
-      clearTimeout(timer);
-      probeFrame.remove();
-      resolve(ok);
-    };
-
-    const onMessage = (event) => {
-      if (
-        event.origin === window.location.origin &&
-        event.data &&
-        event.data.type === 'pocketarcade-sw-probe' &&
-        event.data.ok === true
-      ) {
-        finish(true);
-      }
-    };
-
-    const timer = window.setTimeout(() => finish(false), 1200);
-    window.addEventListener('message', onMessage);
-    probeFrame.src = `${WEBPORT_VIRTUAL_PREFIX}__probe__`;
-    document.body.appendChild(probeFrame);
-  });
-}
-
-async function ensureWebPortServiceWorker() {
-  if (state.webPortSwStatus === 'ready') {
-    return true;
-  }
-  if (state.webPortSwStatus === 'unavailable') {
-    return false;
-  }
-  if (webPortSwCheckPromise) {
-    return webPortSwCheckPromise;
-  }
-
-  webPortSwCheckPromise = (async () => {
-    if (!('serviceWorker' in navigator) || !window.isSecureContext) {
-      state.webPortSwStatus = 'unavailable';
-      return false;
-    }
-
-    try {
-      // Remove any older narrow-scope worker so the root-scope worker handles all web port paths cleanly
-      if (typeof navigator.serviceWorker.getRegistrations === 'function') {
-        const existing = await navigator.serviceWorker.getRegistrations();
-        for (const reg of existing) {
-          if (reg.scope && reg.scope.includes('/__custom-webports__/')) {
-            await reg.unregister().catch(() => {});
-          }
-        }
-      }
-
-      const registration = await navigator.serviceWorker.register('./webport-sw.js', {
-        scope: './',
-      });
-      registration.update().catch(() => {});
-
-      const worker = registration.active || registration.waiting || registration.installing;
-      if (worker && worker.state !== 'activated') {
-        await new Promise((resolve) => {
-          const timer = window.setTimeout(resolve, 3000);
-          const onState = () => {
-            if (worker.state === 'activated' || worker.state === 'redundant') {
-              worker.removeEventListener('statechange', onState);
-              clearTimeout(timer);
-              resolve();
-            }
-          };
-          worker.addEventListener('statechange', onState);
-        });
-      }
-
-      if (!registration.active) {
-        state.webPortSwStatus = 'unavailable';
-        return false;
-      }
-
-      const intercepted = await probeWebPortServiceWorker();
-      state.webPortSwStatus = intercepted ? 'ready' : 'unavailable';
-      return intercepted;
-    } catch {
-      state.webPortSwStatus = 'unavailable';
-      return false;
-    }
-  })();
-
-  return webPortSwCheckPromise;
-}
-
-function encodePathSegments(relPath) {
-  return String(relPath || '')
-    .split('/')
-    .filter(Boolean)
-    .map((seg) => encodeURIComponent(seg))
-    .join('/');
-}
-
-function normalizePortFilePath(rawPath) {
-  const parts = [];
-  for (const segment of String(rawPath || '').replace(/\\/g, '/').split('/')) {
-    if (!segment || segment === '.') {
-      continue;
-    }
-    if (segment === '..') {
-      return null;
-    }
-    parts.push(segment);
-  }
-  return parts.join('/');
-}
-
-function resolveRelativePortPath(baseDir, targetRef) {
-  const clean = String(targetRef || '').split('#')[0].split('?')[0].trim();
-  if (!clean) {
-    return null;
-  }
-  if (/^(https?:|data:|blob:|mailto:|tel:|javascript:|#)/i.test(clean) || clean.startsWith('//')) {
-    return null;
-  }
-  const combined = clean.startsWith('/') ? clean.slice(1) : baseDir ? `${baseDir}/${clean}` : clean;
-  const parts = [];
-  for (const seg of combined.replace(/\\/g, '/').split('/')) {
-    if (!seg || seg === '.') {
-      continue;
-    }
-    if (seg === '..') {
-      if (parts.length > 0) {
-        parts.pop();
-      }
-      continue;
-    }
-    parts.push(seg);
-  }
-  return parts.join('/');
-}
-
-function guessMimeFromPath(filePath, fallbackType = '') {
-  if (fallbackType) {
-    return fallbackType;
-  }
-  const lower = String(filePath || '').toLowerCase();
-  const dot = lower.lastIndexOf('.');
-  const ext = dot >= 0 ? lower.slice(dot + 1) : '';
-  return WEBPORT_MIME_BY_EXT[ext] || 'application/octet-stream';
-}
-
-function revokeActiveWebPortBlobs() {
-  if (!Array.isArray(state.activeWebPortBlobUrls) || state.activeWebPortBlobUrls.length === 0) {
-    return;
-  }
-  for (const url of state.activeWebPortBlobUrls) {
-    try {
-      URL.revokeObjectURL(url);
-    } catch {
-      // Ignore revoke errors
-    }
-  }
-  state.activeWebPortBlobUrls = [];
-}
-
-async function buildWebPortFallbackBlobUrl(portId, entryPath) {
-  const records = await loadWebPortFiles(portId);
-  if (records.length === 0) {
-    return null;
-  }
-
-  const byPath = new Map();
-  const byLowerPath = new Map();
-  for (const rec of records) {
-    if (rec && rec.path && rec.blob) {
-      byPath.set(rec.path, rec);
-      byLowerPath.set(rec.path.toLowerCase(), rec);
-    }
-  }
-
-  const entryRec =
-    byPath.get(entryPath) ||
-    byLowerPath.get(String(entryPath || '').toLowerCase()) ||
-    records.find((r) => /\.html?$/i.test(r.path));
-  if (!entryRec) {
-    return null;
-  }
-
-  const blobUrlMap = {};
-  const lowerUrlMap = {};
-  const createdUrls = [];
-
-  // First pass: create blob URLs for binary / non-CSS / non-JS assets
-  for (const rec of records) {
-    if (rec.path === entryRec.path) {
-      continue;
-    }
-    if (/\.(css|mjs)$/i.test(rec.path)) {
-      continue;
-    }
-    const mime = guessMimeFromPath(rec.path, rec.type || rec.blob.type);
-    const typedBlob = rec.blob.type === mime ? rec.blob : new Blob([rec.blob], { type: mime });
-    const url = URL.createObjectURL(typedBlob);
-    createdUrls.push(url);
-    blobUrlMap[rec.path] = url;
-    lowerUrlMap[rec.path.toLowerCase()] = url;
-  }
-
-  // Second pass: rewrite relative ES module imports inside .mjs files
-  for (const rec of records) {
-    if (!/\.mjs$/i.test(rec.path)) {
-      continue;
-    }
-    const jsDir = rec.path.includes('/') ? rec.path.slice(0, rec.path.lastIndexOf('/')) : '';
-    let jsText = await rec.blob.text();
-    jsText = jsText.replace(
-      /(\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?|\bimport\s*\(\s*)(['"])(\.\.?\/[^'"]+)\2/g,
-      (match, prefix, quote, ref) => {
-        const resolved = resolveRelativePortPath(jsDir, ref);
-        if (!resolved) {
-          return match;
-        }
-        const mapped = blobUrlMap[resolved] || lowerUrlMap[resolved.toLowerCase()];
-        return mapped ? `${prefix}${quote}${mapped}${quote}` : match;
-      }
-    );
-    const jsBlob = new Blob([jsText], { type: 'application/javascript' });
-    const url = URL.createObjectURL(jsBlob);
-    createdUrls.push(url);
-    blobUrlMap[rec.path] = url;
-    lowerUrlMap[rec.path.toLowerCase()] = url;
-  }
-
-  // Third pass: rewrite relative url(...) inside CSS files
-  for (const rec of records) {
-    if (!/\.css$/i.test(rec.path)) {
-      continue;
-    }
-    const cssDir = rec.path.includes('/') ? rec.path.slice(0, rec.path.lastIndexOf('/')) : '';
-    let cssText = await rec.blob.text();
-    cssText = cssText.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi, (match, quote, ref) => {
-      const resolved = resolveRelativePortPath(cssDir, ref);
-      if (!resolved) {
-        return match;
-      }
-      const mapped = blobUrlMap[resolved] || lowerUrlMap[resolved.toLowerCase()];
-      return mapped ? `url("${mapped}")` : match;
-    });
-    const cssBlob = new Blob([cssText], { type: 'text/css' });
-    const url = URL.createObjectURL(cssBlob);
-    createdUrls.push(url);
-    blobUrlMap[rec.path] = url;
-    lowerUrlMap[rec.path.toLowerCase()] = url;
-  }
-
-  const entryDir = entryRec.path.includes('/') ? entryRec.path.slice(0, entryRec.path.lastIndexOf('/')) : '';
-  const rawHtml = await entryRec.blob.text();
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(rawHtml, 'text/html');
-
-  const lookupUrl = (ref) => {
-    const resolved = resolveRelativePortPath(entryDir, ref);
-    if (!resolved) {
-      return null;
-    }
-    return blobUrlMap[resolved] || lowerUrlMap[resolved.toLowerCase()] || null;
-  };
-
-  const rewriteAttrs = [
-    ['script[src]', 'src'],
-    ['link[href]', 'href'],
-    ['img[src]', 'src'],
-    ['audio[src]', 'src'],
-    ['video[src]', 'src'],
-    ['video[poster]', 'poster'],
-    ['source[src]', 'src'],
-    ['iframe[src]', 'src'],
-    ['embed[src]', 'src'],
-    ['object[data]', 'data'],
-  ];
-
-  for (const [selector, attr] of rewriteAttrs) {
-    for (const node of doc.querySelectorAll(selector)) {
-      const val = node.getAttribute(attr);
-      const mapped = lookupUrl(val);
-      if (mapped) {
-        node.setAttribute(attr, mapped);
-      }
-    }
-  }
-
-  // Inject early runtime shim so fetch(), XHR, Workers, Audio, and DOM attributes resolve folder files
-  const safeMapJson = JSON.stringify(lowerUrlMap).replace(/</g, '\\u003c');
-  const safeBaseDir = JSON.stringify(entryDir).replace(/</g, '\\u003c');
-  const safeOrigin = JSON.stringify(window.location.origin).replace(/</g, '\\u003c');
-  const shimScript = doc.createElement('script');
-  shimScript.textContent = `(function(){
-    var MAP=${safeMapJson};
-    var BASE=${safeBaseDir};
-    var HOST_ORIGIN=${safeOrigin};
-    function lookupKey(candidate){
-      var parts=[];
-      var segs=String(candidate||'').replace(/\\\\/g,'/').split('/');
-      for(var i=0;i<segs.length;i++){
-        var s=segs[i];
-        if(!s||s==='.')continue;
-        if(s==='..'){if(parts.length)parts.pop();continue;}
-        parts.push(s);
-      }
-      var joined=parts.join('/').toLowerCase();
-      if(MAP[joined])return MAP[joined];
-      if(BASE){
-        var prefixed=(BASE+'/'+joined).toLowerCase();
-        if(MAP[prefixed])return MAP[prefixed];
-      }
-      return null;
-    }
-    function resolveUrl(input){
-      if(typeof input!=='string')return input;
-      var trimmed=input.trim();
-      if(!trimmed||/^(data:|blob:|about:|javascript:|#)/i.test(trimmed)||trimmed.indexOf('//')===0)return input;
-      var clean=trimmed.split('#')[0].split('?')[0];
-      if(/^https?:/i.test(clean)){
-        try{
-          var parsed=new URL(clean);
-          if(parsed.origin===HOST_ORIGIN){
-            var decodedPath=parsed.pathname;
-            try{decodedPath=decodeURIComponent(decodedPath);}catch(e){}
-            var hit=lookupKey(decodedPath);
-            if(hit)return hit;
-          }
-        }catch(e){}
-        return input;
-      }
-      try{clean=decodeURIComponent(clean);}catch(e){}
-      var combined=clean.charAt(0)==='/'?clean.slice(1):(BASE?BASE+'/'+clean:clean);
-      return lookupKey(combined)||lookupKey(clean)||input;
-    }
-    try{
-      if('serviceWorker' in navigator&&navigator.serviceWorker&&typeof navigator.serviceWorker.register==='function'){
-        var dummyReg={scope:HOST_ORIGIN+'/',active:{state:'activated',postMessage:function(){}},installing:null,waiting:null,update:function(){return Promise.resolve();},unregister:function(){return Promise.resolve(true);},addEventListener:function(){},removeEventListener:function(){}};
-        navigator.serviceWorker.register=function(scriptUrl){
-          try{
-            if(!window.crossOriginIsolated){
-              window.parent.postMessage({type:'pocketarcade-webport-needs-coi',scriptUrl:String(scriptUrl||'')},HOST_ORIGIN);
-            }
-          }catch(e){}
-          return Promise.resolve(dummyReg);
-        };
-      }
-    }catch(e){}
-    var origFetch=window.fetch;
-    if(origFetch){
-      window.fetch=function(resource,init){
-        if(typeof resource==='string'){
-          return origFetch.call(this,resolveUrl(resource),init);
-        }
-        if(resource&&typeof resource.url==='string'){
-          var mapped=resolveUrl(resource.url);
-          if(mapped!==resource.url){
-            return origFetch.call(this,new Request(mapped,resource),init);
-          }
-        }
-        return origFetch.call(this,resource,init);
-      };
-    }
-    var origOpen=XMLHttpRequest.prototype.open;
-    XMLHttpRequest.prototype.open=function(method,url){
-      var args=Array.prototype.slice.call(arguments);
-      if(typeof url==='string'){args[1]=resolveUrl(url);}
-      return origOpen.apply(this,args);
-    };
-    if(window.Audio){
-      var OrigAudio=window.Audio;
-      window.Audio=function(src){
-        return new OrigAudio(typeof src==='string'?resolveUrl(src):src);
-      };
-      window.Audio.prototype=OrigAudio.prototype;
-    }
-    if(window.Worker){
-      var OrigWorker=window.Worker;
-      window.Worker=function(scriptUrl,opts){
-        var resolved=typeof scriptUrl==='string'?resolveUrl(scriptUrl):scriptUrl;
-        if(typeof resolved==='string'&&resolved.indexOf('blob:')===0&&(!opts||opts.type!=='module')){
-          var boot='var MAP='+JSON.stringify(MAP)+';var BASE='+JSON.stringify(BASE)+';function r(u){if(typeof u!=="string")return u;var c=u.trim().split("#")[0].split("?")[0];if(/^(https?:|data:|blob:)/i.test(c))return u;var p=(c.charAt(0)==="/"?c.slice(1):(BASE?BASE+"/"+c:c)).replace(/^\\.\\//,"").toLowerCase();return MAP[p]||MAP[c.toLowerCase()]||u;}var of=self.fetch;if(of){self.fetch=function(x,i){return of.call(this,typeof x==="string"?r(x):x,i);};}var oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);if(typeof u==="string")a[1]=r(u);return oo.apply(this,a);};var oi=self.importScripts;if(oi){self.importScripts=function(){var a=[].slice.call(arguments).map(r);return oi.apply(self,a);};}importScripts('+JSON.stringify(resolved)+');';
-          var wUrl=URL.createObjectURL(new Blob([boot],{type:'application/javascript'}));
-          return new OrigWorker(wUrl,opts);
-        }
-        return new OrigWorker(resolved,opts);
-      };
-      window.Worker.prototype=OrigWorker.prototype;
-    }
-    var origSetAttr=Element.prototype.setAttribute;
-    Element.prototype.setAttribute=function(name,value){
-      if(typeof name==='string'&&typeof value==='string'){
-        var low=name.toLowerCase();
-        if(low==='src'||low==='href'||low==='data'||low==='poster'){
-          return origSetAttr.call(this,name,resolveUrl(value));
-        }
-      }
-      return origSetAttr.call(this,name,value);
-    };
-    function patchProp(proto,prop){
-      if(!proto)return;
-      var desc=Object.getOwnPropertyDescriptor(proto,prop);
-      if(!desc||!desc.set)return;
-      Object.defineProperty(proto,prop,{
-        configurable:true,
-        enumerable:desc.enumerable,
-        get:desc.get,
-        set:function(v){return desc.set.call(this,typeof v==='string'?resolveUrl(v):v);}
-      });
-    }
-    patchProp(window.HTMLScriptElement&&HTMLScriptElement.prototype,'src');
-    patchProp(window.HTMLImageElement&&HTMLImageElement.prototype,'src');
-    patchProp(window.HTMLAudioElement&&HTMLAudioElement.prototype,'src');
-    patchProp(window.HTMLSourceElement&&HTMLSourceElement.prototype,'src');
-    patchProp(window.HTMLLinkElement&&HTMLLinkElement.prototype,'href');
-  })();`;
-
-  if (doc.head) {
-    doc.head.insertBefore(shimScript, doc.head.firstChild);
-  } else if (doc.documentElement) {
-    doc.documentElement.insertBefore(shimScript, doc.documentElement.firstChild);
-  }
-
-  const finalHtml = `<!doctype html>\n${doc.documentElement.outerHTML}`;
-  const entryBlob = new Blob([finalHtml], { type: 'text/html' });
-  const entryUrl = URL.createObjectURL(entryBlob);
-  createdUrls.push(entryUrl);
-  state.activeWebPortBlobUrls = createdUrls;
-  return entryUrl;
-}
-
 /**
- * Parses an HTML <iframe> string from games.json or a direct/bare website URL into a safe src string.
- * Supports relative paths ("./" or "/"), http/https URLs, and bare hostnames (auto-prefixed with https://).
- * Strictly blocks javascript:, data:, vbscript:, file:, blob:, and protocol-relative URLs.
+ * Parses an HTML <iframe> string from games.json or a direct URL into a safe src string.
+ * Allows relative paths starting with "./" or "/" (not "//"), or http/https URLs.
  */
 function extractSafeIframeSrc(iframeOrUrl) {
   const trimmed = String(iframeOrUrl || '').trim();
@@ -1122,43 +496,17 @@ function extractSafeIframeSrc(iframeOrUrl) {
   }
 
   const candidate = rawSrc.trim();
-  if (!candidate || /\s/.test(candidate)) {
-    return null;
-  }
-
-  if (/^(javascript|data|vbscript|file|blob|about):/i.test(candidate)) {
+  if (!candidate) {
     return null;
   }
 
   if (candidate.startsWith('./') || (candidate.startsWith('/') && !candidate.startsWith('//'))) {
-    if (candidate.split('/').includes('..')) {
-      return null;
-    }
     return candidate;
   }
 
-  if (candidate.startsWith('//')) {
-    return null;
-  }
-
-  let urlToParse = candidate;
-  const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(candidate);
-  if (!hasScheme) {
-    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(candidate)) {
-      urlToParse = `http://${candidate}`;
-    } else if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?(\/.*)?$/i.test(candidate)) {
-      urlToParse = `https://${candidate}`;
-    } else {
-      return null;
-    }
-  }
-
   try {
-    const parsed = new URL(urlToParse);
+    const parsed = new URL(candidate);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
-      if (!parsed.hostname || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
-        return null;
-      }
       return parsed.href;
     }
   } catch {
@@ -1168,105 +516,8 @@ function extractSafeIframeSrc(iframeOrUrl) {
   return null;
 }
 
-function formatReadableName(raw) {
-  const cleaned = String(raw || '')
-    .replace(/\.(html?|swf|zip)$/i, '')
-    .replace(/^[0-9]+[-_]+/, '')
-    .replace(/[-_+]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!cleaned) {
-    return '';
-  }
-  return cleaned
-    .split(' ')
-    .map((word) => (word.length > 0 ? word[0].toUpperCase() + word.slice(1) : ''))
-    .join(' ')
-    .slice(0, 48);
-}
-
-function suggestTitleFromLinkInput(rawInput) {
-  const trimmed = String(rawInput || '').trim();
-  if (!trimmed) {
-    return '';
-  }
-
-  if (trimmed.toLowerCase().includes('<iframe')) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(trimmed, 'text/html');
-    const iframeEl = doc.querySelector('iframe');
-    const iframeTitle = iframeEl?.getAttribute('title')?.trim();
-    if (iframeTitle) {
-      return iframeTitle.slice(0, 48);
-    }
-  }
-
-  const safeSrc = extractSafeIframeSrc(trimmed);
-  if (!safeSrc) {
-    return '';
-  }
-
-  if (safeSrc.startsWith('./') || safeSrc.startsWith('/')) {
-    const parts = safeSrc
-      .split('?')[0]
-      .split('#')[0]
-      .split('/')
-      .filter((p) => p && p !== '.' && p !== 'games');
-    const last = parts[parts.length - 1] || '';
-    const target = /^index\.html?$/i.test(last) && parts.length > 1 ? parts[parts.length - 2] : last;
-    let decodedTarget = target || 'Custom Game';
-    try {
-      decodedTarget = decodeURIComponent(decodedTarget);
-    } catch {
-      // Keep raw segment if percent-encoding is malformed
-    }
-    return formatReadableName(decodedTarget);
-  }
-
-  try {
-    const parsed = new URL(safeSrc);
-    const segments = parsed.pathname
-      .split('/')
-      .filter(Boolean)
-      .map((s) => {
-        try {
-          return decodeURIComponent(s);
-        } catch {
-          return s;
-        }
-      });
-
-    const skip = new Set(['index.html', 'index.htm', 'play', 'game', 'games', 'embed', 'en', 'us', 'app']);
-    for (let i = segments.length - 1; i >= 0; i -= 1) {
-      const seg = segments[i];
-      if (!skip.has(seg.toLowerCase()) && !/^\d+$/.test(seg)) {
-        const nice = formatReadableName(seg);
-        if (nice) {
-          return nice;
-        }
-      }
-    }
-
-    const host = parsed.hostname.replace(/^www\./i, '');
-    const hostBase = host.split('.')[0] || host;
-    return formatReadableName(hostBase);
-  } catch {
-    return '';
-  }
-}
-
-function isGamePlayable(game) {
-  if (!game) {
-    return false;
-  }
-  if (game.sourceType === 'webport' && game.webportId) {
-    return true;
-  }
-  return Boolean(extractSafeIframeSrc(game.iframe));
-}
-
-function createIframeElement(game, customSrc = null) {
-  const safeSrc = customSrc || extractSafeIframeSrc(game.iframe);
+function createIframeElement(game) {
+  const safeSrc = extractSafeIframeSrc(game.iframe);
   if (!safeSrc) {
     return null;
   }
@@ -1278,11 +529,8 @@ function createIframeElement(game, customSrc = null) {
   iframe.setAttribute('loading', 'eager');
   iframe.setAttribute(
     'allow',
-    'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; cross-origin-isolated'
+    'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write'
   );
-  if (game.isCustom && game.sourceType !== 'webport' && /^https?:/i.test(safeSrc)) {
-    iframe.setAttribute('referrerpolicy', 'no-referrer');
-  }
   return iframe;
 }
 
@@ -1540,11 +788,10 @@ function renderCatalog() {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     const plays = state.playCounts[game.id] || 0;
-    const sourceBadge = game.sourceType === 'webport' ? ' · Web Port' : '';
     meta.textContent =
       plays > 0
-        ? `${game.category}${sourceBadge} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`
-        : `${game.category}${sourceBadge} · ${game.controls}`;
+        ? `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`
+        : `${game.category} · ${game.controls}`;
 
     const desc = document.createElement('p');
     desc.className = 'card-description';
@@ -1609,9 +856,6 @@ function updatePlayerFavoriteButton() {
 }
 
 function clearPlayerStage() {
-  state.mountNonce += 1;
-  revokeActiveWebPortBlobs();
-  els.playerCoiNotice?.classList.add('is-hidden');
   if (!els.playerStage) {
     return;
   }
@@ -1628,87 +872,12 @@ function clearPlayerStage() {
   els.playerStage.innerHTML = '';
 }
 
-function renderStageMessage(text) {
-  if (!els.playerStage) {
-    return;
-  }
-  els.playerStage.innerHTML = '';
-  const msg = document.createElement('div');
-  msg.className = 'player-stage-status';
-  msg.textContent = text;
-  els.playerStage.appendChild(msg);
-}
-
-async function mountWebPortIntoStage(game, nonce) {
-  renderStageMessage('Loading local web port...');
-
-  try {
-    const swReady = await ensureWebPortServiceWorker();
-    if (nonce !== state.mountNonce || !els.playerStage) {
-      return;
-    }
-
-    let iframeSrc = null;
-    if (swReady) {
-      const files = await loadWebPortFiles(game.webportId);
-      if (nonce !== state.mountNonce) {
-        return;
-      }
-      if (files.length === 0) {
-        renderStageMessage(
-          'This local web port is no longer stored in browser storage. Please remove and re-add the folder.'
-        );
-        return;
-      }
-      const entry = game.webportEntry || 'index.html';
-      iframeSrc = `${WEBPORT_VIRTUAL_PREFIX}${encodeURIComponent(game.webportId)}/${encodePathSegments(entry)}`;
-    } else {
-      iframeSrc = await buildWebPortFallbackBlobUrl(game.webportId, game.webportEntry || 'index.html');
-      if (nonce !== state.mountNonce) {
-        revokeActiveWebPortBlobs();
-        return;
-      }
-      if (!iframeSrc) {
-        renderStageMessage(
-          'Could not locate index.html for this web port in browser storage. Please re-add the folder.'
-        );
-        return;
-      }
-    }
-
-    const iframe = createIframeElement(game, iframeSrc);
-    if (!iframe || !els.playerStage) {
-      return;
-    }
-
-    els.playerStage.innerHTML = '';
-    els.playerStage.appendChild(iframe);
-    iframe.addEventListener('load', () => {
-      try {
-        iframe.focus();
-      } catch {
-        // Ignore cross-origin focus restrictions
-      }
-    });
-  } catch {
-    if (nonce === state.mountNonce) {
-      renderStageMessage('Could not load this web port folder. Try removing and adding it again.');
-    }
-  }
-}
-
 function mountGameIntoStage(game) {
   if (!els.playerStage) {
     return;
   }
 
   clearPlayerStage();
-  const nonce = state.mountNonce;
-
-  if (game.sourceType === 'webport' && game.webportId) {
-    mountWebPortIntoStage(game, nonce);
-    return;
-  }
 
   const iframe = createIframeElement(game);
   if (!iframe) {
@@ -1731,10 +900,10 @@ function launchGame(gameId) {
     return;
   }
 
-  const playable = isGamePlayable(game);
+  const hasIframe = Boolean(extractSafeIframeSrc(game.iframe));
   state.activeGameId = game.id;
 
-  if (playable) {
+  if (hasIframe) {
     state.recentIds = [game.id, ...state.recentIds.filter((id) => id !== game.id)].slice(0, 12);
     writeStorageJson(STORAGE_KEYS.recent, state.recentIds);
 
@@ -1746,8 +915,7 @@ function launchGame(gameId) {
     els.playerTitle.textContent = game.title;
   }
   if (els.playerMeta) {
-    const sourceBadge = game.sourceType === 'webport' ? ' · Web Port' : '';
-    els.playerMeta.textContent = `${game.category}${sourceBadge} · ${game.controls}`;
+    els.playerMeta.textContent = `${game.category} · ${game.controls}`;
   }
   if (els.playerDescription) {
     els.playerDescription.textContent = game.description;
@@ -1810,12 +978,8 @@ function toggleFavorite(gameId) {
 }
 
 function removeCustomGame(gameId) {
-  const target = state.customGames.find((g) => g.id === gameId);
   state.customGames = state.customGames.filter((g) => g.id !== gameId);
   writeStorageJson(STORAGE_KEYS.customGames, state.customGames);
-  if (target?.sourceType === 'webport' && target.webportId) {
-    deleteWebPortFiles(target.webportId);
-  }
   if (state.activeGameId === gameId) {
     closePlayer();
   } else {
@@ -1841,360 +1005,15 @@ function setActiveCategory(category) {
   }
 }
 
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes) || bytes <= 0) {
-    return '0 B';
-  }
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  }
-  if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  }
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function setAddModalMode(mode) {
-  state.addModalMode = mode === 'webport' ? 'webport' : 'link';
-  els.addFormError?.classList.add('is-hidden');
-
-  for (const tab of els.addModeTabs) {
-    const isSelected = tab.getAttribute('data-add-mode') === state.addModalMode;
-    tab.classList.toggle('is-active', isSelected);
-    tab.setAttribute('aria-selected', String(isSelected));
-  }
-
-  els.addLinkPane?.classList.toggle('is-hidden', state.addModalMode !== 'link');
-  els.addWebportPane?.classList.toggle('is-hidden', state.addModalMode !== 'webport');
-
-  if (state.addModalMode === 'link') {
-    els.gameIframeInput?.focus();
-  }
-}
-
-function resetPendingWebPortUi() {
-  state.pendingWebPort = null;
-  els.webportSummaryState?.classList.add('is-hidden');
-  els.webportEmptyState?.classList.remove('is-hidden');
-  if (els.webportEntrySelect) {
-    els.webportEntrySelect.innerHTML = '';
-  }
-  if (els.webportFolderInput) {
-    els.webportFolderInput.value = '';
-  }
-  if (els.webportFileInput) {
-    els.webportFileInput.value = '';
-  }
-}
-
-function updateLinkPreview() {
-  if (!els.gameIframeInput || !els.linkPreviewStatus) {
-    return;
-  }
-  const raw = els.gameIframeInput.value.trim();
-  if (!raw) {
-    els.linkPreviewStatus.classList.add('is-hidden');
-    els.linkPreviewStatus.classList.remove('is-invalid');
-    return;
-  }
-
-  const safeSrc = extractSafeIframeSrc(raw);
-  els.linkPreviewStatus.classList.remove('is-hidden');
-  if (safeSrc) {
-    els.linkPreviewStatus.classList.remove('is-invalid');
-    els.linkPreviewStatus.textContent = `Ready to embed: ${safeSrc}`;
-    if (!state.titleManuallyEdited && els.gameTitleInput) {
-      const suggested = suggestTitleFromLinkInput(raw);
-      if (suggested) {
-        els.gameTitleInput.value = suggested;
-      }
-    }
-  } else {
-    els.linkPreviewStatus.classList.add('is-invalid');
-    els.linkPreviewStatus.textContent = 'Enter a website URL (e.g. example.com), ./games/ path, or <iframe> tag.';
-  }
-}
-
-function isIgnoredSystemFile(relPath) {
-  const lower = String(relPath || '').toLowerCase();
-  return (
-    lower.startsWith('__macosx/') ||
-    lower.includes('/__macosx/') ||
-    lower.endsWith('/.ds_store') ||
-    lower === '.ds_store' ||
-    lower.endsWith('/thumbs.db') ||
-    lower === 'thumbs.db'
-  );
-}
-
-function rankHtmlEntryFiles(htmlPaths) {
-  return [...htmlPaths].sort((a, b) => {
-    const aLower = a.toLowerCase();
-    const bLower = b.toLowerCase();
-    const aIsRootIndex = aLower === 'index.html' || aLower === 'index.htm';
-    const bIsRootIndex = bLower === 'index.html' || bLower === 'index.htm';
-    if (aIsRootIndex !== bIsRootIndex) return aIsRootIndex ? -1 : 1;
-
-    const aIsIndex = /(^|\/)index\.html?$/.test(aLower);
-    const bIsIndex = /(^|\/)index\.html?$/.test(bLower);
-    if (aIsIndex !== bIsIndex) return aIsIndex ? -1 : 1;
-
-    const aDepth = a.split('/').length;
-    const bDepth = b.split('/').length;
-    if (aDepth !== bDepth) return aDepth - bDepth;
-
-    return a.localeCompare(b);
-  });
-}
-
-async function extractTitleFromHtmlFile(file) {
-  try {
-    const slice = await file.slice(0, 16384).text();
-    const match = slice.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
-    if (!match) {
-      return '';
-    }
-    const decoded = match[1].replace(/\s+/g, ' ').trim();
-    if (!decoded || /^(document|index|game|unity webgl player)$/i.test(decoded)) {
-      return '';
-    }
-    return decoded.slice(0, 48);
-  } catch {
-    return '';
-  }
-}
-
-async function stagePendingWebPortEntries(rawEntries, fallbackFolderName = '') {
-  els.addFormError?.classList.add('is-hidden');
-
-  const cleaned = [];
-  for (const item of rawEntries) {
-    if (!item || !item.file) {
-      continue;
-    }
-    const norm = normalizePortFilePath(item.path || item.file.name);
-    if (!norm || isIgnoredSystemFile(norm)) {
-      continue;
-    }
-    cleaned.push({ path: norm, file: item.file });
-  }
-
-  if (cleaned.length === 0) {
-    if (els.addFormError) {
-      els.addFormError.textContent = 'No readable game files were found in the selected folder.';
-      els.addFormError.classList.remove('is-hidden');
-    }
-    return;
-  }
-
-  // Strip redundant nested single-folder wrappers (e.g. "MyZip/ButterscotchWeb/index.html" -> "index.html")
-  let folderName = fallbackFolderName;
-  let normalizedFiles = cleaned;
-
-  while (normalizedFiles.length > 0 && normalizedFiles.every((item) => item.path.includes('/'))) {
-    const firstSegments = new Set(normalizedFiles.map((item) => item.path.split('/')[0]));
-    if (firstSegments.size !== 1) {
-      break;
-    }
-    const [onlyPrefix] = Array.from(firstSegments);
-    if (!onlyPrefix) {
-      break;
-    }
-    folderName = folderName || onlyPrefix;
-    normalizedFiles = normalizedFiles
-      .map((item) => ({
-        path: item.path.slice(onlyPrefix.length + 1),
-        file: item.file,
-      }))
-      .filter((item) => item.path.length > 0);
-  }
-
-  const htmlPaths = rankHtmlEntryFiles(
-    normalizedFiles.map((item) => item.path).filter((p) => /\.html?$/i.test(p))
-  );
-
-  if (htmlPaths.length === 0) {
-    if (els.addFormError) {
-      els.addFormError.textContent =
-        'No index.html or .html file was found. Please select the web port folder that contains index.html.';
-      els.addFormError.classList.remove('is-hidden');
-    }
-    return;
-  }
-
-  const totalSize = normalizedFiles.reduce((sum, item) => sum + (item.file.size || 0), 0);
-  const selectedEntry = htmlPaths[0];
-  const displayFolderName = folderName || selectedEntry.replace(/\.html?$/i, '') || 'Web Port';
-
-  state.pendingWebPort = {
-    folderName: displayFolderName,
-    files: normalizedFiles,
-    htmlFiles: htmlPaths,
-    selectedEntry,
-    totalSize,
-  };
-
-  if (els.webportFolderName) {
-    els.webportFolderName.textContent = displayFolderName;
-  }
-  if (els.webportFolderStats) {
-    const fileLabel = normalizedFiles.length === 1 ? '1 file' : `${normalizedFiles.length} files`;
-    const sampleNames = normalizedFiles
-      .slice(0, 4)
-      .map((f) => f.path)
-      .join(', ');
-    const moreSuffix = normalizedFiles.length > 4 ? ', ...' : '';
-    els.webportFolderStats.textContent = `${fileLabel} · ${formatBytes(totalSize)} · Entry: ${selectedEntry} (${sampleNames}${moreSuffix})`;
-  }
-  if (els.webportEntrySelect) {
-    els.webportEntrySelect.innerHTML = '';
-    for (const htmlPath of htmlPaths) {
-      const opt = document.createElement('option');
-      opt.value = htmlPath;
-      opt.textContent = htmlPath;
-      els.webportEntrySelect.appendChild(opt);
-    }
-    els.webportEntrySelect.value = selectedEntry;
-  }
-  els.webportEntryRow?.classList.toggle('is-hidden', htmlPaths.length <= 1);
-  els.webportEmptyState?.classList.add('is-hidden');
-  els.webportSummaryState?.classList.remove('is-hidden');
-
-  if (!state.titleManuallyEdited && els.gameTitleInput) {
-    const genericNames = new Set(['build', 'dist', 'web', 'www', 'html5', 'export', 'public', 'game', 'index']);
-    let suggested = formatReadableName(displayFolderName);
-    if (!suggested || genericNames.has(suggested.toLowerCase())) {
-      const entryItem = normalizedFiles.find((item) => item.path === selectedEntry);
-      const htmlTitle = entryItem ? await extractTitleFromHtmlFile(entryItem.file) : '';
-      if (htmlTitle) {
-        suggested = htmlTitle;
-      }
-    }
-    if (suggested) {
-      els.gameTitleInput.value = suggested;
-    }
-  }
-}
-
-async function readDirectoryEntryRecursive(dirEntry, prefix = '') {
-  const results = [];
-  const reader = dirEntry.createReader();
-
-  const readBatch = () =>
-    new Promise((resolve, reject) => {
-      reader.readEntries(resolve, reject);
-    });
-
-  let batch = await readBatch();
-  while (batch.length > 0) {
-    for (const entry of batch) {
-      const entryPath = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isFile) {
-        const file = await new Promise((resolve, reject) => {
-          entry.file(resolve, reject);
-        });
-        results.push({ path: entryPath, file });
-      } else if (entry.isDirectory) {
-        const nested = await readDirectoryEntryRecursive(entry, entryPath);
-        results.push(...nested);
-      }
-    }
-    batch = await readBatch();
-  }
-
-  return results;
-}
-
-async function handleWebPortDrop(dataTransfer) {
-  if (!dataTransfer) {
-    return;
-  }
-  const items = Array.from(dataTransfer.items || []);
-  const entries = [];
-  let rootFolderName = '';
-
-  const fsEntries = items
-    .map((item) => (typeof item.webkitGetAsEntry === 'function' ? item.webkitGetAsEntry() : null))
-    .filter(Boolean);
-
-  if (fsEntries.length > 0) {
-    if (fsEntries.length === 1 && fsEntries[0].isDirectory) {
-      rootFolderName = fsEntries[0].name;
-    }
-    for (const entry of fsEntries) {
-      if (entry.isDirectory) {
-        const sub = await readDirectoryEntryRecursive(entry, entry.name);
-        entries.push(...sub);
-      } else if (entry.isFile) {
-        const file = await new Promise((resolve, reject) => {
-          entry.file(resolve, reject);
-        });
-        entries.push({ path: entry.name, file });
-      }
-    }
-  } else {
-    for (const file of Array.from(dataTransfer.files || [])) {
-      entries.push({ path: file.webkitRelativePath || file.name, file });
-    }
-  }
-
-  await stagePendingWebPortEntries(entries, rootFolderName);
-}
-
-function openAddModal(prefillGame = null, initialMode = 'link') {
-  if (!els.addModal) {
-    return;
-  }
-  els.addFormError?.classList.add('is-hidden');
-  resetPendingWebPortUi();
-  state.titleManuallyEdited = false;
-
-  if (prefillGame) {
-    state.editingGameId = prefillGame.id;
-    state.titleManuallyEdited = Boolean(prefillGame.title);
-    if (els.gameTitleInput) els.gameTitleInput.value = prefillGame.title || '';
-    if (els.gameCategoryInput) els.gameCategoryInput.value = prefillGame.category || 'Arcade';
-    if (els.gameControlsInput) els.gameControlsInput.value = prefillGame.controls || 'Keyboard / Mouse';
-    if (els.gameDescInput) els.gameDescInput.value = prefillGame.description || '';
-    if (els.gameIframeInput) els.gameIframeInput.value = prefillGame.iframe || '';
-    if (els.addExtraDetails) els.addExtraDetails.open = true;
-    setAddModalMode('link');
-    updateLinkPreview();
-  } else {
-    state.editingGameId = null;
-    els.addGameForm?.reset();
-    if (els.addExtraDetails) els.addExtraDetails.open = false;
-    els.linkPreviewStatus?.classList.add('is-hidden');
-    setAddModalMode(initialMode);
-  }
-
-  els.addModal.classList.remove('is-hidden');
-  if (state.addModalMode === 'link') {
-    els.gameIframeInput?.focus();
-  }
-}
-
-function closeAddModal() {
-  state.editingGameId = null;
-  state.titleManuallyEdited = false;
-  resetPendingWebPortUi();
-  els.linkPreviewStatus?.classList.add('is-hidden');
-  els.addModal?.classList.add('is-hidden');
-  els.addGameForm?.reset();
-}
-
 function buildExportableJson() {
-  const cleanGames = getAllGames().map(({ id, title, category, controls, description, thumbnail, iframe, sourceType, webportEntry }) => ({
+  const cleanGames = getAllGames().map(({ id, title, category, controls, description, thumbnail, iframe }) => ({
     id,
     title,
     category,
     controls,
     description,
     thumbnail: thumbnail || '',
-    iframe:
-      sourceType === 'webport'
-        ? `<iframe src="./games/${id}/${webportEntry || 'index.html'}" title="${String(title || '').replace(/"/g, '&quot;')}" loading="lazy" allowfullscreen></iframe>`
-        : iframe || '',
+    iframe: iframe || '',
   }));
   return JSON.stringify(cleanGames, null, 2);
 }
@@ -2211,161 +1030,10 @@ function closeJsonModal() {
   els.jsonModal?.classList.add('is-hidden');
 }
 
-async function handleAddGameSubmit(event) {
-  event.preventDefault();
-  if (!els.addFormError) {
-    return;
-  }
-
-  const category = els.gameCategoryInput?.value || 'Arcade';
-  const controls = els.gameControlsInput?.value.trim() || 'Keyboard / Mouse';
-  const customDesc = els.gameDescInput?.value.trim() || '';
-
-  if (state.addModalMode === 'webport') {
-    const pending = state.pendingWebPort;
-    if (!pending || pending.files.length === 0) {
-      els.addFormError.textContent = 'Please select or drop a web port folder containing index.html first.';
-      els.addFormError.classList.remove('is-hidden');
-      return;
-    }
-
-    const entryPath = els.webportEntrySelect?.value || pending.selectedEntry || 'index.html';
-    const title =
-      els.gameTitleInput?.value.trim() ||
-      formatReadableName(pending.folderName) ||
-      'Custom Web Port';
-    const description =
-      customDesc || `Local web port (${pending.files.length} files, entry: ${entryPath}).`;
-
-    const slug = title
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-    const id = `webport-${slug || 'game'}-${Date.now().toString(36)}`;
-
-    const submitBtn = els.addSubmitBtn;
-    const prevBtnText = submitBtn?.textContent || 'Add & Play';
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Saving Web Port...';
-    }
-
-    try {
-      await saveWebPortFiles(id, pending.files, (done, total) => {
-        if (submitBtn) {
-          submitBtn.textContent = `Saving files (${done}/${total})...`;
-        }
-      });
-      const newGame = {
-        id,
-        title,
-        category,
-        controls,
-        description,
-        thumbnail: '',
-        iframe: '',
-        isCustom: true,
-        sourceType: 'webport',
-        webportId: id,
-        webportEntry: entryPath,
-        webportFileCount: pending.files.length,
-        webportSizeBytes: pending.totalSize,
-      };
-
-      state.customGames.push(newGame);
-      writeStorageJson(STORAGE_KEYS.customGames, state.customGames);
-
-      closeAddModal();
-      setActiveNav('all');
-      setActiveCategory('All');
-      renderCatalog();
-      launchGame(id);
-    } catch {
-      els.addFormError.textContent =
-        'Could not save web port files to browser storage. The folder may exceed your browser storage quota.';
-      els.addFormError.classList.remove('is-hidden');
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = prevBtnText;
-      }
-    }
-    return;
-  }
-
-  if (!els.gameIframeInput) {
-    return;
-  }
-
-  const rawIframe = els.gameIframeInput.value.trim();
-  const safeSrc = extractSafeIframeSrc(rawIframe);
-  if (!safeSrc) {
-    els.addFormError.textContent =
-      'Please paste a valid website link (like example.com or https://...), a ./games/ path, or an <iframe> tag.';
-    els.addFormError.classList.remove('is-hidden');
-    els.gameIframeInput.focus();
-    return;
-  }
-
-  const title = els.gameTitleInput?.value.trim() || suggestTitleFromLinkInput(rawIframe) || 'Custom Game';
-  const description = customDesc || `Custom ${category.toLowerCase()} game added to local catalog.`;
-  const normalizedIframe = `<iframe src="${safeSrc}" title="${title.replace(/"/g, '&quot;')}" loading="lazy" allowfullscreen></iframe>`;
-
-  if (state.editingGameId) {
-    const existingBase = state.baseGames.find((g) => g.id === state.editingGameId);
-    if (existingBase) {
-      state.iframeOverrides[existingBase.id] = {
-        title,
-        category,
-        controls,
-        description,
-        iframe: normalizedIframe,
-      };
-      writeStorageJson(STORAGE_KEYS.iframeOverrides, state.iframeOverrides);
-      const updatedId = existingBase.id;
-      closeAddModal();
-      renderCatalog();
-      launchGame(updatedId);
-      return;
-    }
-  }
-
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '');
-  const id = `custom-${slug || 'game'}-${Date.now().toString(36)}`;
-
-  const newGame = {
-    id,
-    title,
-    category,
-    controls,
-    description,
-    thumbnail: '',
-    iframe: normalizedIframe,
-    isCustom: true,
-    sourceType: 'link',
-  };
-
-  state.customGames.push(newGame);
-  writeStorageJson(STORAGE_KEYS.customGames, state.customGames);
-
-  closeAddModal();
-  setActiveNav('all');
-  setActiveCategory('All');
-  renderCatalog();
-  launchGame(id);
-}
-
 function wireEvents() {
   for (const link of els.navLinks) {
     link.addEventListener('click', () => {
       const target = link.getAttribute('data-nav');
-      if (target === 'add') {
-        openAddModal();
-        return;
-      }
 
       setActiveNav(target || 'all');
       if (target === 'favorites') {
@@ -2418,7 +1086,7 @@ function wireEvents() {
     if (all.length === 0) {
       return;
     }
-    const playable = all.filter((g) => isGamePlayable(g));
+    const playable = all.filter((g) => Boolean(extractSafeIframeSrc(g.iframe)));
     const source = playable.length > 0 ? playable : all;
     const pool = source.length > 1 ? source.filter((g) => g.id !== state.activeGameId) : source;
     const pick = pool[Math.floor(Math.random() * pool.length)];
@@ -2433,8 +1101,6 @@ function wireEvents() {
       launchGame(first.id);
     }
   });
-
-  els.heroAddBtn?.addEventListener('click', () => openAddModal());
 
   els.heroSpotlight?.addEventListener('click', () => {
     const first = getAllGames()[0];
@@ -2452,109 +1118,6 @@ function wireEvents() {
   els.playerReloadBtn?.addEventListener('click', restartActiveGame);
   els.playerFullscreenBtn?.addEventListener('click', toggleFullscreen);
   els.playerCloseBtn?.addEventListener('click', closePlayer);
-
-  els.footerAddBtn?.addEventListener('click', () => openAddModal());
-  els.addModalClose?.addEventListener('click', closeAddModal);
-  els.addCancelBtn?.addEventListener('click', closeAddModal);
-  els.addGameForm?.addEventListener('submit', handleAddGameSubmit);
-
-  for (const tab of els.addModeTabs) {
-    tab.addEventListener('click', () => {
-      const mode = tab.getAttribute('data-add-mode') || 'link';
-      setAddModalMode(mode);
-    });
-  }
-
-  els.gameIframeInput?.addEventListener('input', () => {
-    els.addFormError?.classList.add('is-hidden');
-    updateLinkPreview();
-  });
-
-  els.gameTitleInput?.addEventListener('input', () => {
-    state.titleManuallyEdited = Boolean(els.gameTitleInput?.value.trim());
-  });
-
-  els.pasteLinkBtn?.addEventListener('click', async () => {
-    try {
-      const text = await navigator.clipboard.readText();
-      if (text && els.gameIframeInput) {
-        els.gameIframeInput.value = text.trim();
-        els.addFormError?.classList.add('is-hidden');
-        updateLinkPreview();
-        els.gameIframeInput.focus();
-      }
-    } catch {
-      if (els.addFormError) {
-        els.addFormError.textContent = 'Clipboard paste was blocked by the browser. Press Ctrl+V (or Cmd+V) in the link box.';
-        els.addFormError.classList.remove('is-hidden');
-      }
-      els.gameIframeInput?.focus();
-    }
-  });
-
-  els.pickWebportFolderBtn?.addEventListener('click', () => {
-    els.webportFolderInput?.click();
-  });
-
-  els.pickWebportFileBtn?.addEventListener('click', () => {
-    els.webportFileInput?.click();
-  });
-
-  els.webportChangeBtn?.addEventListener('click', () => {
-    resetPendingWebPortUi();
-  });
-
-  els.webportFolderInput?.addEventListener('change', async () => {
-    const files = Array.from(els.webportFolderInput?.files || []);
-    if (files.length > 0) {
-      const entries = files.map((file) => ({
-        path: file.webkitRelativePath || file.name,
-        file,
-      }));
-      await stagePendingWebPortEntries(entries);
-    }
-    if (els.webportFolderInput) {
-      els.webportFolderInput.value = '';
-    }
-  });
-
-  els.webportFileInput?.addEventListener('change', async () => {
-    const file = els.webportFileInput?.files?.[0];
-    if (file) {
-      await stagePendingWebPortEntries([{ path: file.name, file }], file.name.replace(/\.html?$/i, ''));
-    }
-    if (els.webportFileInput) {
-      els.webportFileInput.value = '';
-    }
-  });
-
-  els.webportEntrySelect?.addEventListener('change', () => {
-    if (state.pendingWebPort && els.webportEntrySelect) {
-      state.pendingWebPort.selectedEntry = els.webportEntrySelect.value;
-      if (els.webportFolderStats) {
-        const fileLabel =
-          state.pendingWebPort.files.length === 1
-            ? '1 file'
-            : `${state.pendingWebPort.files.length} files`;
-        els.webportFolderStats.textContent = `${fileLabel} · ${formatBytes(state.pendingWebPort.totalSize)} · Entry: ${state.pendingWebPort.selectedEntry}`;
-      }
-    }
-  });
-
-  els.webportDropzone?.addEventListener('dragover', (event) => {
-    event.preventDefault();
-    els.webportDropzone?.classList.add('is-dragover');
-  });
-
-  els.webportDropzone?.addEventListener('dragleave', () => {
-    els.webportDropzone?.classList.remove('is-dragover');
-  });
-
-  els.webportDropzone?.addEventListener('drop', async (event) => {
-    event.preventDefault();
-    els.webportDropzone?.classList.remove('is-dragover');
-    await handleWebPortDrop(event.dataTransfer);
-  });
 
   els.inspectJsonBtn?.addEventListener('click', openJsonModal);
   els.footerJsonBtn?.addEventListener('click', openJsonModal);
@@ -2586,12 +1149,6 @@ function wireEvents() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-  });
-
-  els.addModal?.addEventListener('click', (event) => {
-    if (event.target === els.addModal) {
-      closeAddModal();
-    }
   });
 
   els.jsonModal?.addEventListener('click', (event) => {
@@ -2670,47 +1227,6 @@ function wireEvents() {
     }
   });
 
-  window.addEventListener('message', async (event) => {
-    if (
-      event.origin !== window.location.origin ||
-      !event.data ||
-      event.data.type !== 'pocketarcade-webport-needs-coi'
-    ) {
-      return;
-    }
-
-    if (window.crossOriginIsolated) {
-      return;
-    }
-
-    const isTopLevel = window.top === window.self;
-    if (isTopLevel) {
-      try {
-        const alreadyReloaded = window.sessionStorage.getItem('pocketarcade_coi_reloaded_v1') === '1';
-        if (!alreadyReloaded) {
-          const swReady = await ensureWebPortServiceWorker();
-          if (swReady) {
-            window.sessionStorage.setItem('pocketarcade_coi_reloaded_v1', '1');
-            if (state.activeGameId) {
-              window.sessionStorage.setItem('pocketarcade_relaunch_game_v1', state.activeGameId);
-            }
-            window.location.reload();
-            return;
-          }
-        }
-      } catch {
-        // Ignore sessionStorage errors
-      }
-    }
-
-    if (els.playerCoiNotice) {
-      els.playerCoiNotice.textContent = isTopLevel
-        ? 'This web port requires SharedArrayBuffer (cross-origin isolation). Refresh the page once over HTTPS or localhost so the service worker can enable it.'
-        : 'This web port requires SharedArrayBuffer, which browsers restrict inside embedded previews. Open this site in its own standalone browser tab (such as GitHub Pages or the direct app URL) to play it.';
-      els.playerCoiNotice.classList.remove('is-hidden');
-    }
-  });
-
   document.addEventListener('keydown', (event) => {
     if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault();
@@ -2718,8 +1234,6 @@ function wireEvents() {
     } else if (event.key === 'Escape') {
       if (!els.bgModal?.classList.contains('is-hidden')) {
         closeBgModal();
-      } else if (!els.addModal?.classList.contains('is-hidden')) {
-        closeAddModal();
       } else if (!els.jsonModal?.classList.contains('is-hidden')) {
         closeJsonModal();
       } else if (state.activeGameId && !document.fullscreenElement) {
@@ -2740,7 +1254,25 @@ function showFirstVisitNoticeIfNeeded() {
   }
 }
 
+function cleanupLegacyWebPortWorker() {
+  if (!('serviceWorker' in navigator) || typeof navigator.serviceWorker.getRegistrations !== 'function') {
+    return;
+  }
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) => {
+      for (const reg of registrations) {
+        const scriptUrl = reg.active?.scriptURL || reg.waiting?.scriptURL || reg.installing?.scriptURL || '';
+        if (scriptUrl.includes('webport-sw.js') || (reg.scope && reg.scope.includes('/__custom-webports__/'))) {
+          reg.unregister().catch(() => {});
+        }
+      }
+    })
+    .catch(() => {});
+}
+
 async function init() {
+  cleanupLegacyWebPortWorker();
   if (state.isLowSpec) {
     document.documentElement.classList.add('low-spec');
     if (els.spotlightImg) {
@@ -2750,7 +1282,6 @@ async function init() {
   hydrateLocalState();
   wireEvents();
   hydrateCustomBackground();
-  ensureWebPortServiceWorker();
   showFirstVisitNoticeIfNeeded();
   renderCatalog();
 
@@ -2773,18 +1304,6 @@ async function init() {
 
   updateSpotlight();
   renderCatalog();
-
-  try {
-    const pendingRelaunchId = window.sessionStorage.getItem('pocketarcade_relaunch_game_v1');
-    if (pendingRelaunchId) {
-      window.sessionStorage.removeItem('pocketarcade_relaunch_game_v1');
-      if (getGameById(pendingRelaunchId)) {
-        launchGame(pendingRelaunchId);
-      }
-    }
-  } catch {
-    // Ignore sessionStorage errors
-  }
 }
 
 init();
