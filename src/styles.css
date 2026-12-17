@@ -1001,6 +1001,15 @@ button {
   text-align: center;
 }
 
+.player-coi-notice {
+  padding: 10px 18px;
+  background-color: rgba(245, 158, 11, 0.12);
+  border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 .json-preview {
   margin: 0;
   padding: 16px;

@@ -68,6 +68,7 @@ const els = {
   playerSection: document.getElementById('player-section'),
   playerTitle: document.getElementById('player-title'),
   playerMeta: document.getElementById('player-meta'),
+  playerCoiNotice: document.getElementById('player-coi-notice'),
   playerStage: document.getElementById('player-stage'),
   playerDescription: document.getElementById('player-description'),
   playerFavBtn: document.getElementById('player-fav-btn'),
@@ -518,8 +519,11 @@ const WEBPORT_MIME_BY_EXT = {
   htm: 'text/html',
   js: 'application/javascript',
   mjs: 'application/javascript',
+  cjs: 'application/javascript',
   css: 'text/css',
   json: 'application/json',
+  tmj: 'application/json',
+  tmx: 'application/xml',
   wasm: 'application/wasm',
   svg: 'image/svg+xml',
   png: 'image/png',
@@ -532,6 +536,7 @@ const WEBPORT_MIME_BY_EXT = {
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
   ogg: 'audio/ogg',
+  opus: 'audio/opus',
   m4a: 'audio/mp4',
   mp4: 'video/mp4',
   webm: 'video/webm',
@@ -542,6 +547,15 @@ const WEBPORT_MIME_BY_EXT = {
   swf: 'application/x-shockwave-flash',
   xml: 'application/xml',
   txt: 'text/plain',
+  data: 'application/octet-stream',
+  pck: 'application/octet-stream',
+  win: 'application/octet-stream',
+  unx: 'application/octet-stream',
+  ios: 'application/octet-stream',
+  droid: 'application/octet-stream',
+  wad: 'application/octet-stream',
+  mem: 'application/octet-stream',
+  unityweb: 'application/octet-stream',
 };
 
 function openWebPortDb() {
@@ -563,10 +577,11 @@ function openWebPortDb() {
   });
 }
 
-async function saveWebPortFiles(portId, entries) {
+async function saveWebPortFiles(portId, entries, onProgress = null) {
   const db = await openWebPortDb();
   try {
-    const BATCH_SIZE = 40;
+    const BATCH_SIZE = 32;
+    let savedCount = 0;
     for (let i = 0; i < entries.length; i += BATCH_SIZE) {
       const chunk = entries.slice(i, i + BATCH_SIZE);
       await new Promise((resolve, reject) => {
@@ -584,6 +599,10 @@ async function saveWebPortFiles(portId, entries) {
         tx.oncomplete = () => resolve();
         tx.onerror = () => reject(tx.error);
       });
+      savedCount += chunk.length;
+      if (typeof onProgress === 'function') {
+        onProgress(savedCount, entries.length);
+      }
     }
   } finally {
     db.close();
@@ -691,14 +710,25 @@ async function ensureWebPortServiceWorker() {
     }
 
     try {
+      // Remove any older narrow-scope worker so the root-scope worker handles all web port paths cleanly
+      if (typeof navigator.serviceWorker.getRegistrations === 'function') {
+        const existing = await navigator.serviceWorker.getRegistrations();
+        for (const reg of existing) {
+          if (reg.scope && reg.scope.includes('/__custom-webports__/')) {
+            await reg.unregister().catch(() => {});
+          }
+        }
+      }
+
       const registration = await navigator.serviceWorker.register('./webport-sw.js', {
-        scope: WEBPORT_VIRTUAL_PREFIX,
+        scope: './',
       });
+      registration.update().catch(() => {});
 
       const worker = registration.active || registration.waiting || registration.installing;
       if (worker && worker.state !== 'activated') {
         await new Promise((resolve) => {
-          const timer = window.setTimeout(resolve, 2500);
+          const timer = window.setTimeout(resolve, 3000);
           const onState = () => {
             if (worker.state === 'activated' || worker.state === 'redundant') {
               worker.removeEventListener('statechange', onState);
@@ -825,13 +855,12 @@ async function buildWebPortFallbackBlobUrl(portId, entryPath) {
   const lowerUrlMap = {};
   const createdUrls = [];
 
-  // First pass: create blob URLs for non-CSS, non-entry assets
+  // First pass: create blob URLs for binary / non-CSS / non-JS assets
   for (const rec of records) {
     if (rec.path === entryRec.path) {
       continue;
     }
-    const isCss = /\.css$/i.test(rec.path);
-    if (isCss) {
+    if (/\.(css|mjs)$/i.test(rec.path)) {
       continue;
     }
     const mime = guessMimeFromPath(rec.path, rec.type || rec.blob.type);
@@ -842,7 +871,32 @@ async function buildWebPortFallbackBlobUrl(portId, entryPath) {
     lowerUrlMap[rec.path.toLowerCase()] = url;
   }
 
-  // Second pass: rewrite relative url(...) inside CSS files
+  // Second pass: rewrite relative ES module imports inside .mjs files
+  for (const rec of records) {
+    if (!/\.mjs$/i.test(rec.path)) {
+      continue;
+    }
+    const jsDir = rec.path.includes('/') ? rec.path.slice(0, rec.path.lastIndexOf('/')) : '';
+    let jsText = await rec.blob.text();
+    jsText = jsText.replace(
+      /(\b(?:import|export)\s+(?:[^'"]*?\s+from\s+)?|\bimport\s*\(\s*)(['"])(\.\.?\/[^'"]+)\2/g,
+      (match, prefix, quote, ref) => {
+        const resolved = resolveRelativePortPath(jsDir, ref);
+        if (!resolved) {
+          return match;
+        }
+        const mapped = blobUrlMap[resolved] || lowerUrlMap[resolved.toLowerCase()];
+        return mapped ? `${prefix}${quote}${mapped}${quote}` : match;
+      }
+    );
+    const jsBlob = new Blob([jsText], { type: 'application/javascript' });
+    const url = URL.createObjectURL(jsBlob);
+    createdUrls.push(url);
+    blobUrlMap[rec.path] = url;
+    lowerUrlMap[rec.path.toLowerCase()] = url;
+  }
+
+  // Third pass: rewrite relative url(...) inside CSS files
   for (const rec of records) {
     if (!/\.css$/i.test(rec.path)) {
       continue;
@@ -900,30 +954,66 @@ async function buildWebPortFallbackBlobUrl(portId, entryPath) {
     }
   }
 
-  // Inject early runtime shim so fetch(), XHR, and Workers resolve relative paths inside the web port
+  // Inject early runtime shim so fetch(), XHR, Workers, Audio, and DOM attributes resolve folder files
   const safeMapJson = JSON.stringify(lowerUrlMap).replace(/</g, '\\u003c');
   const safeBaseDir = JSON.stringify(entryDir).replace(/</g, '\\u003c');
+  const safeOrigin = JSON.stringify(window.location.origin).replace(/</g, '\\u003c');
   const shimScript = doc.createElement('script');
   shimScript.textContent = `(function(){
     var MAP=${safeMapJson};
     var BASE=${safeBaseDir};
-    function resolveUrl(input){
-      if(typeof input!=='string')return input;
-      var trimmed=input.trim();
-      if(!trimmed||/^(https?:|data:|blob:|about:|javascript:|#)/i.test(trimmed)||trimmed.indexOf('//')===0)return input;
-      var clean=trimmed.split('#')[0].split('?')[0];
-      var combined=clean.charAt(0)==='/'?clean.slice(1):(BASE?BASE+'/'+clean:clean);
+    var HOST_ORIGIN=${safeOrigin};
+    function lookupKey(candidate){
       var parts=[];
-      var segs=combined.replace(/\\\\/g,'/').split('/');
+      var segs=String(candidate||'').replace(/\\\\/g,'/').split('/');
       for(var i=0;i<segs.length;i++){
         var s=segs[i];
         if(!s||s==='.')continue;
         if(s==='..'){if(parts.length)parts.pop();continue;}
         parts.push(s);
       }
-      var key=parts.join('/').toLowerCase();
-      return MAP[key]||input;
+      var joined=parts.join('/').toLowerCase();
+      if(MAP[joined])return MAP[joined];
+      if(BASE){
+        var prefixed=(BASE+'/'+joined).toLowerCase();
+        if(MAP[prefixed])return MAP[prefixed];
+      }
+      return null;
     }
+    function resolveUrl(input){
+      if(typeof input!=='string')return input;
+      var trimmed=input.trim();
+      if(!trimmed||/^(data:|blob:|about:|javascript:|#)/i.test(trimmed)||trimmed.indexOf('//')===0)return input;
+      var clean=trimmed.split('#')[0].split('?')[0];
+      if(/^https?:/i.test(clean)){
+        try{
+          var parsed=new URL(clean);
+          if(parsed.origin===HOST_ORIGIN){
+            var decodedPath=parsed.pathname;
+            try{decodedPath=decodeURIComponent(decodedPath);}catch(e){}
+            var hit=lookupKey(decodedPath);
+            if(hit)return hit;
+          }
+        }catch(e){}
+        return input;
+      }
+      try{clean=decodeURIComponent(clean);}catch(e){}
+      var combined=clean.charAt(0)==='/'?clean.slice(1):(BASE?BASE+'/'+clean:clean);
+      return lookupKey(combined)||lookupKey(clean)||input;
+    }
+    try{
+      if('serviceWorker' in navigator&&navigator.serviceWorker&&typeof navigator.serviceWorker.register==='function'){
+        var dummyReg={scope:HOST_ORIGIN+'/',active:{state:'activated',postMessage:function(){}},installing:null,waiting:null,update:function(){return Promise.resolve();},unregister:function(){return Promise.resolve(true);},addEventListener:function(){},removeEventListener:function(){}};
+        navigator.serviceWorker.register=function(scriptUrl){
+          try{
+            if(!window.crossOriginIsolated){
+              window.parent.postMessage({type:'pocketarcade-webport-needs-coi',scriptUrl:String(scriptUrl||'')},HOST_ORIGIN);
+            }
+          }catch(e){}
+          return Promise.resolve(dummyReg);
+        };
+      }
+    }catch(e){}
     var origFetch=window.fetch;
     if(origFetch){
       window.fetch=function(resource,init){
@@ -945,13 +1035,36 @@ async function buildWebPortFallbackBlobUrl(portId, entryPath) {
       if(typeof url==='string'){args[1]=resolveUrl(url);}
       return origOpen.apply(this,args);
     };
+    if(window.Audio){
+      var OrigAudio=window.Audio;
+      window.Audio=function(src){
+        return new OrigAudio(typeof src==='string'?resolveUrl(src):src);
+      };
+      window.Audio.prototype=OrigAudio.prototype;
+    }
     if(window.Worker){
       var OrigWorker=window.Worker;
       window.Worker=function(scriptUrl,opts){
-        return new OrigWorker(typeof scriptUrl==='string'?resolveUrl(scriptUrl):scriptUrl,opts);
+        var resolved=typeof scriptUrl==='string'?resolveUrl(scriptUrl):scriptUrl;
+        if(typeof resolved==='string'&&resolved.indexOf('blob:')===0&&(!opts||opts.type!=='module')){
+          var boot='var MAP='+JSON.stringify(MAP)+';var BASE='+JSON.stringify(BASE)+';function r(u){if(typeof u!=="string")return u;var c=u.trim().split("#")[0].split("?")[0];if(/^(https?:|data:|blob:)/i.test(c))return u;var p=(c.charAt(0)==="/"?c.slice(1):(BASE?BASE+"/"+c:c)).replace(/^\\.\\//,"").toLowerCase();return MAP[p]||MAP[c.toLowerCase()]||u;}var of=self.fetch;if(of){self.fetch=function(x,i){return of.call(this,typeof x==="string"?r(x):x,i);};}var oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){var a=[].slice.call(arguments);if(typeof u==="string")a[1]=r(u);return oo.apply(this,a);};var oi=self.importScripts;if(oi){self.importScripts=function(){var a=[].slice.call(arguments).map(r);return oi.apply(self,a);};}importScripts('+JSON.stringify(resolved)+');';
+          var wUrl=URL.createObjectURL(new Blob([boot],{type:'application/javascript'}));
+          return new OrigWorker(wUrl,opts);
+        }
+        return new OrigWorker(resolved,opts);
       };
       window.Worker.prototype=OrigWorker.prototype;
     }
+    var origSetAttr=Element.prototype.setAttribute;
+    Element.prototype.setAttribute=function(name,value){
+      if(typeof name==='string'&&typeof value==='string'){
+        var low=name.toLowerCase();
+        if(low==='src'||low==='href'||low==='data'||low==='poster'){
+          return origSetAttr.call(this,name,resolveUrl(value));
+        }
+      }
+      return origSetAttr.call(this,name,value);
+    };
     function patchProp(proto,prop){
       if(!proto)return;
       var desc=Object.getOwnPropertyDescriptor(proto,prop);
@@ -1165,7 +1278,7 @@ function createIframeElement(game, customSrc = null) {
   iframe.setAttribute('loading', 'eager');
   iframe.setAttribute(
     'allow',
-    'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write'
+    'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; cross-origin-isolated'
   );
   if (game.isCustom && game.sourceType !== 'webport' && /^https?:/i.test(safeSrc)) {
     iframe.setAttribute('referrerpolicy', 'no-referrer');
@@ -1498,6 +1611,7 @@ function updatePlayerFavoriteButton() {
 function clearPlayerStage() {
   state.mountNonce += 1;
   revokeActiveWebPortBlobs();
+  els.playerCoiNotice?.classList.add('is-hidden');
   if (!els.playerStage) {
     return;
   }
@@ -1873,22 +1987,26 @@ async function stagePendingWebPortEntries(rawEntries, fallbackFolderName = '') {
     return;
   }
 
-  // Strip shared top-level wrapper folder (e.g. "MyGame/index.html" -> "index.html")
-  const firstSegments = new Set(
-    cleaned.map((item) => (item.path.includes('/') ? item.path.split('/')[0] : ''))
-  );
+  // Strip redundant nested single-folder wrappers (e.g. "MyZip/ButterscotchWeb/index.html" -> "index.html")
   let folderName = fallbackFolderName;
   let normalizedFiles = cleaned;
 
-  if (firstSegments.size === 1) {
+  while (normalizedFiles.length > 0 && normalizedFiles.every((item) => item.path.includes('/'))) {
+    const firstSegments = new Set(normalizedFiles.map((item) => item.path.split('/')[0]));
+    if (firstSegments.size !== 1) {
+      break;
+    }
     const [onlyPrefix] = Array.from(firstSegments);
-    if (onlyPrefix) {
-      folderName = folderName || onlyPrefix;
-      normalizedFiles = cleaned.map((item) => ({
+    if (!onlyPrefix) {
+      break;
+    }
+    folderName = folderName || onlyPrefix;
+    normalizedFiles = normalizedFiles
+      .map((item) => ({
         path: item.path.slice(onlyPrefix.length + 1),
         file: item.file,
-      }));
-    }
+      }))
+      .filter((item) => item.path.length > 0);
   }
 
   const htmlPaths = rankHtmlEntryFiles(
@@ -1921,7 +2039,12 @@ async function stagePendingWebPortEntries(rawEntries, fallbackFolderName = '') {
   }
   if (els.webportFolderStats) {
     const fileLabel = normalizedFiles.length === 1 ? '1 file' : `${normalizedFiles.length} files`;
-    els.webportFolderStats.textContent = `${fileLabel} · ${formatBytes(totalSize)} · Entry: ${selectedEntry}`;
+    const sampleNames = normalizedFiles
+      .slice(0, 4)
+      .map((f) => f.path)
+      .join(', ');
+    const moreSuffix = normalizedFiles.length > 4 ? ', ...' : '';
+    els.webportFolderStats.textContent = `${fileLabel} · ${formatBytes(totalSize)} · Entry: ${selectedEntry} (${sampleNames}${moreSuffix})`;
   }
   if (els.webportEntrySelect) {
     els.webportEntrySelect.innerHTML = '';
@@ -2128,7 +2251,11 @@ async function handleAddGameSubmit(event) {
     }
 
     try {
-      await saveWebPortFiles(id, pending.files);
+      await saveWebPortFiles(id, pending.files, (done, total) => {
+        if (submitBtn) {
+          submitBtn.textContent = `Saving files (${done}/${total})...`;
+        }
+      });
       const newGame = {
         id,
         title,
@@ -2543,6 +2670,47 @@ function wireEvents() {
     }
   });
 
+  window.addEventListener('message', async (event) => {
+    if (
+      event.origin !== window.location.origin ||
+      !event.data ||
+      event.data.type !== 'pocketarcade-webport-needs-coi'
+    ) {
+      return;
+    }
+
+    if (window.crossOriginIsolated) {
+      return;
+    }
+
+    const isTopLevel = window.top === window.self;
+    if (isTopLevel) {
+      try {
+        const alreadyReloaded = window.sessionStorage.getItem('pocketarcade_coi_reloaded_v1') === '1';
+        if (!alreadyReloaded) {
+          const swReady = await ensureWebPortServiceWorker();
+          if (swReady) {
+            window.sessionStorage.setItem('pocketarcade_coi_reloaded_v1', '1');
+            if (state.activeGameId) {
+              window.sessionStorage.setItem('pocketarcade_relaunch_game_v1', state.activeGameId);
+            }
+            window.location.reload();
+            return;
+          }
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    }
+
+    if (els.playerCoiNotice) {
+      els.playerCoiNotice.textContent = isTopLevel
+        ? 'This web port requires SharedArrayBuffer (cross-origin isolation). Refresh the page once over HTTPS or localhost so the service worker can enable it.'
+        : 'This web port requires SharedArrayBuffer, which browsers restrict inside embedded previews. Open this site in its own standalone browser tab (such as GitHub Pages or the direct app URL) to play it.';
+      els.playerCoiNotice.classList.remove('is-hidden');
+    }
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault();
@@ -2582,6 +2750,7 @@ async function init() {
   hydrateLocalState();
   wireEvents();
   hydrateCustomBackground();
+  ensureWebPortServiceWorker();
   showFirstVisitNoticeIfNeeded();
   renderCatalog();
 
@@ -2604,6 +2773,18 @@ async function init() {
 
   updateSpotlight();
   renderCatalog();
+
+  try {
+    const pendingRelaunchId = window.sessionStorage.getItem('pocketarcade_relaunch_game_v1');
+    if (pendingRelaunchId) {
+      window.sessionStorage.removeItem('pocketarcade_relaunch_game_v1');
+      if (getGameById(pendingRelaunchId)) {
+        launchGame(pendingRelaunchId);
+      }
+    }
+  } catch {
+    // Ignore sessionStorage errors
+  }
 }
 
 init();

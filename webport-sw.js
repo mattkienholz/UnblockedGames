@@ -12,6 +12,8 @@ const MIME_BY_EXT = {
   json: 'application/json; charset=utf-8',
   map: 'application/json; charset=utf-8',
   xml: 'application/xml; charset=utf-8',
+  tmx: 'application/xml; charset=utf-8',
+  tmj: 'application/json; charset=utf-8',
   txt: 'text/plain; charset=utf-8',
   csv: 'text/csv; charset=utf-8',
   wasm: 'application/wasm',
@@ -28,6 +30,7 @@ const MIME_BY_EXT = {
   wav: 'audio/wav',
   ogg: 'audio/ogg',
   oga: 'audio/ogg',
+  opus: 'audio/opus',
   m4a: 'audio/mp4',
   aac: 'audio/aac',
   flac: 'audio/flac',
@@ -45,10 +48,41 @@ const MIME_BY_EXT = {
   data: 'application/octet-stream',
   pck: 'application/octet-stream',
   bin: 'application/octet-stream',
+  win: 'application/octet-stream',
+  unx: 'application/octet-stream',
+  ios: 'application/octet-stream',
+  droid: 'application/octet-stream',
+  wad: 'application/octet-stream',
+  mem: 'application/octet-stream',
   unityweb: 'application/octet-stream',
   glb: 'model/gltf-binary',
   gltf: 'model/gltf+json',
 };
+
+const WEBPORT_HTML_GUARD_SCRIPT = `<script>(function(){
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker && typeof navigator.serviceWorker.register === 'function') {
+      var dummyReg = {
+        scope: location.href,
+        active: { state: 'activated', postMessage: function(){} },
+        installing: null,
+        waiting: null,
+        update: function(){ return Promise.resolve(); },
+        unregister: function(){ return Promise.resolve(true); },
+        addEventListener: function(){},
+        removeEventListener: function(){}
+      };
+      navigator.serviceWorker.register = function(scriptUrl) {
+        try {
+          if (!window.crossOriginIsolated) {
+            window.parent.postMessage({ type: 'pocketarcade-webport-needs-coi', scriptUrl: String(scriptUrl || '') }, location.origin);
+          }
+        } catch (e) {}
+        return Promise.resolve(dummyReg);
+      };
+    }
+  } catch (e) {}
+})();</script>`;
 
 function openWebPortDb() {
   return new Promise((resolve, reject) => {
@@ -84,6 +118,9 @@ function getHeadersForPath(path, storedType) {
   const headers = {
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': 'credentialless',
+    'Cross-Origin-Resource-Policy': 'same-origin',
   };
 
   let effectiveName = lower;
@@ -135,14 +172,89 @@ async function lookupPortFile(portId, filePath) {
         }
         cursor.continue();
       };
-      cursorReq.onerror = () => reject(cursorReq.error);
+      cursorReq.onerror = () => reject(cursor.error);
     });
   } finally {
     db.close();
   }
 }
 
-async function handleWebPortRequest(requestUrl) {
+function injectGuardIntoHtml(htmlText) {
+  if (/<head(\s[^>]*)?>/i.test(htmlText)) {
+    return htmlText.replace(/<head(\s[^>]*)?>/i, (match) => `${match}\n${WEBPORT_HTML_GUARD_SCRIPT}`);
+  }
+  if (/<html(\s[^>]*)?>/i.test(htmlText)) {
+    return htmlText.replace(/<html(\s[^>]*)?>/i, (match) => `${match}\n<head>${WEBPORT_HTML_GUARD_SCRIPT}</head>`);
+  }
+  return `${WEBPORT_HTML_GUARD_SCRIPT}\n${htmlText}`;
+}
+
+async function buildFileResponse(record, normalizedPath, request) {
+  const actualPath = record.path || normalizedPath;
+  const headers = getHeadersForPath(actualPath, record.type || record.blob.type);
+  const isHtml =
+    !headers['Content-Encoding'] &&
+    (actualPath.toLowerCase().endsWith('.html') || actualPath.toLowerCase().endsWith('.htm'));
+
+  if (isHtml) {
+    const rawHtml = await record.blob.text();
+    const guardedHtml = injectGuardIntoHtml(rawHtml);
+    return new Response(guardedHtml, { status: 200, headers });
+  }
+
+  const rangeHeader = request ? request.headers.get('range') : null;
+  if (rangeHeader && !headers['Content-Encoding'] && record.blob && typeof record.blob.size === 'number') {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader.trim());
+    if (match) {
+      const total = record.blob.size;
+      let start = match[1] ? parseInt(match[1], 10) : 0;
+      let end = match[2] ? parseInt(match[2], 10) : total - 1;
+      if (!match[1] && match[2]) {
+        start = Math.max(0, total - parseInt(match[2], 10));
+        end = total - 1;
+      }
+      if (Number.isFinite(start) && Number.isFinite(end) && start <= end && start < total) {
+        end = Math.min(end, total - 1);
+        const sliced = record.blob.slice(start, end + 1);
+        headers['Content-Range'] = `bytes ${start}-${end}/${total}`;
+        headers['Accept-Ranges'] = 'bytes';
+        headers['Content-Length'] = String(end - start + 1);
+        return new Response(sliced, { status: 206, headers });
+      }
+    }
+  }
+
+  headers['Accept-Ranges'] = 'bytes';
+  if (record.blob && typeof record.blob.size === 'number') {
+    headers['Content-Length'] = String(record.blob.size);
+  }
+  return new Response(record.blob, { status: 200, headers });
+}
+
+function parsePortContextFromUrl(urlString) {
+  try {
+    const parsed = new URL(urlString);
+    const idx = parsed.pathname.indexOf(WEBPORT_PREFIX);
+    if (idx === -1) {
+      return null;
+    }
+    const tail = parsed.pathname.slice(idx + WEBPORT_PREFIX.length);
+    const slashIdx = tail.indexOf('/');
+    const rawPortId = slashIdx === -1 ? tail : tail.slice(0, slashIdx);
+    const portId = decodeURIComponent(rawPortId);
+    if (!/^[a-z0-9_-]+$/i.test(portId)) {
+      return null;
+    }
+    const rest = slashIdx === -1 ? '' : decodeURIComponent(tail.slice(slashIdx + 1));
+    const lastSlash = rest.lastIndexOf('/');
+    const entryDir = lastSlash >= 0 ? rest.slice(0, lastSlash) : '';
+    return { portId, entryDir };
+  } catch {
+    return null;
+  }
+}
+
+async function handleWebPortRequest(requestUrl, request) {
   const prefixIndex = requestUrl.pathname.indexOf(WEBPORT_PREFIX);
   if (prefixIndex === -1) {
     return new Response('Not found', { status: 404 });
@@ -151,12 +263,15 @@ async function handleWebPortRequest(requestUrl) {
   const tail = requestUrl.pathname.slice(prefixIndex + WEBPORT_PREFIX.length);
   if (tail === '__probe__' || tail === '__probe__/') {
     return new Response(
-      '<!doctype html><meta charset="utf-8"><script>try{parent.postMessage({type:"pocketarcade-sw-probe",ok:true},location.origin);}catch(e){}</script>',
+      '<!doctype html><meta charset="utf-8"><script>try{parent.postMessage({type:"pocketarcade-sw-probe",ok:true,isolated:Boolean(window.crossOriginIsolated)},location.origin);}catch(e){}</script>',
       {
         status: 200,
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
+          'Cross-Origin-Opener-Policy': 'same-origin',
+          'Cross-Origin-Embedder-Policy': 'credentialless',
+          'Cross-Origin-Resource-Policy': 'same-origin',
         },
       }
     );
@@ -200,14 +315,71 @@ async function handleWebPortRequest(requestUrl) {
       });
     }
 
-    const headers = getHeadersForPath(record.path || normalizedPath, record.type || record.blob.type);
-    return new Response(record.blob, { status: 200, headers });
+    return await buildFileResponse(record, normalizedPath, request);
   } catch {
     return new Response('Could not read web port file', {
       status: 500,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }
+}
+
+async function handleRootRelativeWebPortFallback(event, requestUrl) {
+  try {
+    const client = event.clientId ? await self.clients.get(event.clientId) : null;
+    const ctx = client ? parsePortContextFromUrl(client.url) : null;
+    if (!ctx) {
+      return fetch(event.request);
+    }
+
+    const scopePath = new URL(self.registration.scope).pathname;
+    let rawRel = requestUrl.pathname;
+    if (scopePath !== '/' && rawRel.startsWith(scopePath)) {
+      rawRel = rawRel.slice(scopePath.length);
+    }
+    let decodedRel = rawRel;
+    try {
+      decodedRel = decodeURIComponent(rawRel);
+    } catch {
+      // Keep raw path
+    }
+
+    const normalized = normalizeRelativePath(decodedRel);
+    if (normalized) {
+      let record = await lookupPortFile(ctx.portId, normalized);
+      if (!record && ctx.entryDir) {
+        record = await lookupPortFile(ctx.portId, `${ctx.entryDir}/${normalized}`);
+      }
+      if (record && record.blob) {
+        return await buildFileResponse(record, normalized, event.request);
+      }
+    }
+  } catch {
+    // Fall through to network
+  }
+
+  return fetch(event.request);
+}
+
+async function handleIsolatedNavigation(request) {
+  const response = await fetch(request);
+  if (
+    !response ||
+    response.status === 0 ||
+    response.type === 'opaqueredirect' ||
+    (response.status >= 300 && response.status < 400)
+  ) {
+    return response;
+  }
+
+  const headers = new Headers(response.headers);
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 self.addEventListener('install', () => {
@@ -220,6 +392,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.cache === 'only-if-cached' && req.mode !== 'same-origin') {
+    return;
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     return;
   }
@@ -227,8 +402,18 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  if (!url.pathname.includes(WEBPORT_PREFIX)) {
+
+  if (url.pathname.includes(WEBPORT_PREFIX)) {
+    event.respondWith(handleWebPortRequest(url, req));
     return;
   }
-  event.respondWith(handleWebPortRequest(url));
+
+  if (req.mode === 'navigate') {
+    event.respondWith(handleIsolatedNavigation(req));
+    return;
+  }
+
+  if (event.clientId) {
+    event.respondWith(handleRootRelativeWebPortFallback(event, url));
+  }
 });
