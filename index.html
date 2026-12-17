@@ -24,6 +24,13 @@
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
+    <!-- Custom Background Media Layer -->
+    <div class="custom-bg-layer is-hidden" id="custom-bg-layer" aria-hidden="true">
+      <img class="custom-bg-media is-hidden" id="custom-bg-image" alt="" />
+      <video class="custom-bg-media is-hidden" id="custom-bg-video" autoplay loop playsinline></video>
+      <div class="custom-bg-scrim"></div>
+    </div>
+
     <header class="site-header">
       <div class="container header-inner">
         <a href="#top" class="brand-wordmark" id="brand-home">mattkienholz library</a>
@@ -172,6 +179,8 @@
       <div class="container footer-inner">
         <p class="footer-copy">PocketArcade · Stored as JSON iframe entries</p>
         <div class="footer-actions">
+          <button type="button" class="footer-link" id="footer-bg-btn">Change Background</button>
+          <span aria-hidden="true">·</span>
           <button type="button" class="footer-link" id="footer-add-btn">Add Custom Iframe</button>
           <span aria-hidden="true">·</span>
           <button type="button" class="footer-link" id="footer-json-btn">Export games.json</button>
@@ -331,6 +340,87 @@
 
         <div class="modal-actions">
           <button type="button" class="btn-primary" id="notice-continue-btn">Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Change Background Modal -->
+    <div
+      class="modal-backdrop is-hidden"
+      id="bg-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bg-modal-title"
+    >
+      <div class="modal-panel">
+        <div class="modal-header">
+          <div>
+            <h2 class="modal-title" id="bg-modal-title">Change Background</h2>
+            <p class="modal-subtitle" id="bg-modal-subtitle">
+              Choose an image or animated video for the site background.
+            </p>
+          </div>
+          <button type="button" class="btn-ghost" id="bg-modal-close" aria-label="Close modal">
+            Close
+          </button>
+        </div>
+
+        <div id="bg-picker-step" class="bg-step">
+          <div class="bg-options-grid">
+            <button type="button" class="bg-option-card" id="bg-pick-image-btn">
+              <span class="bg-option-title">Image Background</span>
+              <span class="bg-option-desc">PNG, JPG, WebP, GIF, or any image file</span>
+            </button>
+            <button type="button" class="bg-option-card" id="bg-pick-video-btn">
+              <span class="bg-option-title">Animated Video Background</span>
+              <span class="bg-option-desc">MP4, WebM, MOV, OGG, or any video type</span>
+            </button>
+          </div>
+
+          <input type="file" id="bg-image-input" accept="image/*" hidden />
+          <input type="file" id="bg-video-input" accept="video/*" hidden />
+
+          <p class="form-help">
+            Files stay locally on your device in this browser. You can also drop an image or video here.
+          </p>
+          <p class="form-error is-hidden" id="bg-form-error" role="alert"></p>
+
+          <div class="modal-actions bg-picker-actions">
+            <button type="button" class="btn-ghost is-hidden" id="bg-reset-btn">
+              Reset to Default
+            </button>
+            <button type="button" class="btn-secondary" id="bg-cancel-btn">Cancel</button>
+          </div>
+        </div>
+
+        <div id="bg-confirm-step" class="bg-step is-hidden">
+          <div class="bg-preview-frame">
+            <img class="bg-preview-media is-hidden" id="bg-preview-image" alt="Selected background preview" />
+            <video
+              class="bg-preview-media is-hidden"
+              id="bg-preview-video"
+              autoplay
+              loop
+              playsinline
+              muted
+            ></video>
+          </div>
+
+          <p class="bg-confirm-caption" id="bg-confirm-caption"></p>
+
+          <label class="bg-mute-option is-hidden" id="bg-mute-row" for="bg-mute-checkbox">
+            <input type="checkbox" id="bg-mute-checkbox" checked />
+            <span class="bg-mute-text">
+              <strong>Mute video audio</strong>
+              <span>Keep the animated background silent</span>
+            </span>
+          </label>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-ghost" id="bg-back-btn">Choose Another</button>
+            <button type="button" class="btn-secondary" id="bg-confirm-cancel-btn">Cancel</button>
+            <button type="button" class="btn-primary" id="bg-confirm-btn">Confirm</button>
+          </div>
         </div>
       </div>
     </div>

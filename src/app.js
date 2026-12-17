@@ -41,6 +41,10 @@ const state = {
   loadError: '',
   isLowSpec: detectLowSpecDevice(),
   lowSpecLimit: LOW_SPEC_BATCH_SIZE,
+  customBgType: null,
+  customBgUrl: null,
+  customBgMuted: true,
+  pendingBg: null,
 };
 
 const els = {
@@ -91,7 +95,345 @@ const els = {
   downloadJsonBtn: document.getElementById('download-json-btn'),
   noticeModal: document.getElementById('notice-modal'),
   noticeContinueBtn: document.getElementById('notice-continue-btn'),
+  customBgLayer: document.getElementById('custom-bg-layer'),
+  customBgImage: document.getElementById('custom-bg-image'),
+  customBgVideo: document.getElementById('custom-bg-video'),
+  footerBgBtn: document.getElementById('footer-bg-btn'),
+  bgModal: document.getElementById('bg-modal'),
+  bgModalClose: document.getElementById('bg-modal-close'),
+  bgModalSubtitle: document.getElementById('bg-modal-subtitle'),
+  bgPickerStep: document.getElementById('bg-picker-step'),
+  bgConfirmStep: document.getElementById('bg-confirm-step'),
+  bgPickImageBtn: document.getElementById('bg-pick-image-btn'),
+  bgPickVideoBtn: document.getElementById('bg-pick-video-btn'),
+  bgImageInput: document.getElementById('bg-image-input'),
+  bgVideoInput: document.getElementById('bg-video-input'),
+  bgFormError: document.getElementById('bg-form-error'),
+  bgResetBtn: document.getElementById('bg-reset-btn'),
+  bgCancelBtn: document.getElementById('bg-cancel-btn'),
+  bgPreviewImage: document.getElementById('bg-preview-image'),
+  bgPreviewVideo: document.getElementById('bg-preview-video'),
+  bgConfirmCaption: document.getElementById('bg-confirm-caption'),
+  bgMuteRow: document.getElementById('bg-mute-row'),
+  bgMuteCheckbox: document.getElementById('bg-mute-checkbox'),
+  bgBackBtn: document.getElementById('bg-back-btn'),
+  bgConfirmCancelBtn: document.getElementById('bg-confirm-cancel-btn'),
+  bgConfirmBtn: document.getElementById('bg-confirm-btn'),
 };
+
+const BG_DB_NAME = 'pocketarcade_bg_db_v1';
+const BG_STORE_NAME = 'backgrounds';
+const BG_RECORD_KEY = 'active_bg';
+
+function openBgDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const request = indexedDB.open(BG_DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(BG_STORE_NAME)) {
+        db.createObjectStore(BG_STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function saveBgRecord(record) {
+  try {
+    const db = await openBgDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(BG_STORE_NAME, 'readwrite');
+      tx.objectStore(BG_STORE_NAME).put(record, BG_RECORD_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+async function loadBgRecord() {
+  try {
+    const db = await openBgDb();
+    const result = await new Promise((resolve, reject) => {
+      const tx = db.transaction(BG_STORE_NAME, 'readonly');
+      const req = tx.objectStore(BG_STORE_NAME).get(BG_RECORD_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+async function clearBgRecord() {
+  try {
+    const db = await openBgDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(BG_STORE_NAME, 'readwrite');
+      tx.objectStore(BG_STORE_NAME).delete(BG_RECORD_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+let pendingAudioUnlockHandler = null;
+
+function detachAudioUnlock() {
+  if (!pendingAudioUnlockHandler) {
+    return;
+  }
+  document.removeEventListener('pointerdown', pendingAudioUnlockHandler);
+  document.removeEventListener('keydown', pendingAudioUnlockHandler);
+  pendingAudioUnlockHandler = null;
+}
+
+function clearCustomBackgroundMedia() {
+  detachAudioUnlock();
+  if (state.customBgUrl) {
+    URL.revokeObjectURL(state.customBgUrl);
+    state.customBgUrl = null;
+  }
+  state.customBgType = null;
+  state.customBgMuted = true;
+
+  if (els.customBgImage) {
+    els.customBgImage.removeAttribute('src');
+    els.customBgImage.classList.add('is-hidden');
+  }
+  if (els.customBgVideo) {
+    els.customBgVideo.pause();
+    els.customBgVideo.removeAttribute('src');
+    els.customBgVideo.load();
+    els.customBgVideo.classList.add('is-hidden');
+  }
+  els.customBgLayer?.classList.add('is-hidden');
+  els.bgResetBtn?.classList.add('is-hidden');
+}
+
+function syncCustomBackgroundAudio() {
+  if (state.customBgType !== 'video' || !els.customBgVideo) {
+    return;
+  }
+  const shouldMute = state.customBgMuted || Boolean(state.activeGameId);
+  els.customBgVideo.muted = shouldMute;
+  if (!shouldMute) {
+    els.customBgVideo.play().catch(() => {});
+  }
+}
+
+function applyCustomBackground(type, blob, muted = true) {
+  if (!els.customBgLayer || !blob) {
+    return;
+  }
+  clearCustomBackgroundMedia();
+
+  const url = URL.createObjectURL(blob);
+  state.customBgUrl = url;
+  state.customBgType = type;
+  state.customBgMuted = Boolean(muted);
+
+  if (type === 'image' && els.customBgImage) {
+    els.customBgImage.src = url;
+    els.customBgImage.classList.remove('is-hidden');
+    els.customBgLayer.classList.remove('is-hidden');
+    els.bgResetBtn?.classList.remove('is-hidden');
+    return;
+  }
+
+  if (type === 'video' && els.customBgVideo) {
+    const video = els.customBgVideo;
+    const effectiveMuted = state.customBgMuted || Boolean(state.activeGameId);
+    video.src = url;
+    video.loop = true;
+    video.playsInline = true;
+    video.muted = effectiveMuted;
+    video.classList.remove('is-hidden');
+    els.customBgLayer.classList.remove('is-hidden');
+    els.bgResetBtn?.classList.remove('is-hidden');
+
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        if (!video.muted) {
+          // Browser blocked unmuted autoplay before interaction; start silently and unmute on first click/key
+          video.muted = true;
+          video.play().catch(() => {});
+          pendingAudioUnlockHandler = () => {
+            syncCustomBackgroundAudio();
+            detachAudioUnlock();
+          };
+          document.addEventListener('pointerdown', pendingAudioUnlockHandler, { once: true });
+          document.addEventListener('keydown', pendingAudioUnlockHandler, { once: true });
+        }
+      });
+    }
+  }
+}
+
+function clearPendingBgPreview() {
+  if (state.pendingBg?.previewUrl) {
+    URL.revokeObjectURL(state.pendingBg.previewUrl);
+  }
+  state.pendingBg = null;
+
+  if (els.bgPreviewImage) {
+    els.bgPreviewImage.removeAttribute('src');
+    els.bgPreviewImage.classList.add('is-hidden');
+  }
+  if (els.bgPreviewVideo) {
+    els.bgPreviewVideo.pause();
+    els.bgPreviewVideo.removeAttribute('src');
+    els.bgPreviewVideo.load();
+    els.bgPreviewVideo.classList.add('is-hidden');
+  }
+}
+
+function showBgPickerStep() {
+  clearPendingBgPreview();
+  els.bgFormError?.classList.add('is-hidden');
+  els.bgConfirmStep?.classList.add('is-hidden');
+  els.bgPickerStep?.classList.remove('is-hidden');
+  if (els.bgModalSubtitle) {
+    els.bgModalSubtitle.textContent = 'Choose an image or animated video for the site background.';
+  }
+  if (els.bgResetBtn) {
+    els.bgResetBtn.classList.toggle('is-hidden', !state.customBgType);
+  }
+}
+
+function openBgModal() {
+  if (!els.bgModal) {
+    return;
+  }
+  showBgPickerStep();
+  els.bgModal.classList.remove('is-hidden');
+}
+
+function closeBgModal() {
+  clearPendingBgPreview();
+  els.bgModal?.classList.add('is-hidden');
+}
+
+function stagePendingBackground(file, forcedType = null) {
+  if (!file) {
+    return;
+  }
+  const mime = (file.type || '').toLowerCase();
+  const nameLower = (file.name || '').toLowerCase();
+
+  let mediaType = forcedType;
+  if (!mediaType) {
+    if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/.test(nameLower)) {
+      mediaType = 'image';
+    } else if (mime.startsWith('video/') || /\.(mp4|webm|mov|m4v|ogv|ogg|mkv)$/.test(nameLower)) {
+      mediaType = 'video';
+    }
+  } else if (
+    (mediaType === 'image' && mime && !mime.startsWith('image/')) ||
+    (mediaType === 'video' && mime && !mime.startsWith('video/'))
+  ) {
+    if (els.bgFormError) {
+      els.bgFormError.textContent =
+        mediaType === 'image'
+          ? 'Please select a valid image file.'
+          : 'Please select a valid video file (MP4, WebM, MOV, OGG, etc.).';
+      els.bgFormError.classList.remove('is-hidden');
+    }
+    return;
+  }
+
+  if (!mediaType) {
+    if (els.bgFormError) {
+      els.bgFormError.textContent = 'Unsupported file type. Please pick an image or video file.';
+      els.bgFormError.classList.remove('is-hidden');
+    }
+    return;
+  }
+
+  clearPendingBgPreview();
+  els.bgFormError?.classList.add('is-hidden');
+
+  const previewUrl = URL.createObjectURL(file);
+  state.pendingBg = {
+    type: mediaType,
+    file,
+    name: file.name || (mediaType === 'image' ? 'Image' : 'Video'),
+    previewUrl,
+  };
+
+  els.bgPickerStep?.classList.add('is-hidden');
+  els.bgConfirmStep?.classList.remove('is-hidden');
+
+  if (mediaType === 'image') {
+    if (els.bgModalSubtitle) {
+      els.bgModalSubtitle.textContent = 'Review your image and click Confirm to apply it.';
+    }
+    if (els.bgPreviewImage) {
+      els.bgPreviewImage.src = previewUrl;
+      els.bgPreviewImage.classList.remove('is-hidden');
+    }
+    els.bgMuteRow?.classList.add('is-hidden');
+    if (els.bgConfirmCaption) {
+      els.bgConfirmCaption.textContent = `Confirm "${state.pendingBg.name}" as your background image?`;
+    }
+  } else {
+    if (els.bgModalSubtitle) {
+      els.bgModalSubtitle.textContent =
+        'Review your animated video, choose your audio preference, and click Confirm.';
+    }
+    if (els.bgMuteCheckbox) {
+      els.bgMuteCheckbox.checked = true;
+    }
+    els.bgMuteRow?.classList.remove('is-hidden');
+    if (els.bgPreviewVideo) {
+      els.bgPreviewVideo.src = previewUrl;
+      els.bgPreviewVideo.muted = true;
+      els.bgPreviewVideo.classList.remove('is-hidden');
+      els.bgPreviewVideo.play().catch(() => {});
+    }
+    if (els.bgConfirmCaption) {
+      els.bgConfirmCaption.textContent = `Confirm "${state.pendingBg.name}" as your animated background?`;
+    }
+  }
+}
+
+async function confirmPendingBackground() {
+  if (!state.pendingBg) {
+    return;
+  }
+  const { type, file, name } = state.pendingBg;
+  const muted = type === 'video' ? Boolean(els.bgMuteCheckbox?.checked ?? true) : true;
+
+  applyCustomBackground(type, file, muted);
+  await saveBgRecord({ type, blob: file, muted, name });
+  closeBgModal();
+}
+
+async function resetCustomBackground() {
+  clearCustomBackgroundMedia();
+  await clearBgRecord();
+  closeBgModal();
+}
+
+async function hydrateCustomBackground() {
+  const saved = await loadBgRecord();
+  if (saved && saved.blob && (saved.type === 'image' || saved.type === 'video')) {
+    applyCustomBackground(saved.type, saved.blob, saved.muted !== false);
+  }
+}
 
 function readStorageJson(key, fallback) {
   try {
@@ -590,6 +932,7 @@ function launchGame(gameId) {
 
   mountGameIntoStage(game);
   els.playerSection.classList.remove('is-hidden');
+  syncCustomBackgroundAudio();
   updatePlayerFavoriteButton();
   renderCatalog();
 
@@ -606,6 +949,7 @@ function closePlayer() {
   state.activeGameId = null;
   clearPlayerStage();
   els.playerSection.classList.add('is-hidden');
+  syncCustomBackgroundAudio();
   renderCatalog();
 }
 
@@ -943,12 +1287,79 @@ function wireEvents() {
     els.noticeModal?.classList.add('is-hidden');
   });
 
+  els.footerBgBtn?.addEventListener('click', openBgModal);
+  els.bgModalClose?.addEventListener('click', closeBgModal);
+  els.bgCancelBtn?.addEventListener('click', closeBgModal);
+  els.bgConfirmCancelBtn?.addEventListener('click', closeBgModal);
+  els.bgBackBtn?.addEventListener('click', showBgPickerStep);
+  els.bgConfirmBtn?.addEventListener('click', () => {
+    confirmPendingBackground();
+  });
+  els.bgResetBtn?.addEventListener('click', () => {
+    resetCustomBackground();
+  });
+
+  els.bgPickImageBtn?.addEventListener('click', () => {
+    els.bgImageInput?.click();
+  });
+
+  els.bgPickVideoBtn?.addEventListener('click', () => {
+    els.bgVideoInput?.click();
+  });
+
+  els.bgImageInput?.addEventListener('change', () => {
+    const file = els.bgImageInput?.files?.[0];
+    if (file) {
+      stagePendingBackground(file, 'image');
+    }
+    if (els.bgImageInput) {
+      els.bgImageInput.value = '';
+    }
+  });
+
+  els.bgVideoInput?.addEventListener('change', () => {
+    const file = els.bgVideoInput?.files?.[0];
+    if (file) {
+      stagePendingBackground(file, 'video');
+    }
+    if (els.bgVideoInput) {
+      els.bgVideoInput.value = '';
+    }
+  });
+
+  els.bgMuteCheckbox?.addEventListener('change', () => {
+    if (els.bgPreviewVideo && state.pendingBg?.type === 'video') {
+      els.bgPreviewVideo.muted = Boolean(els.bgMuteCheckbox.checked);
+      els.bgPreviewVideo.play().catch(() => {});
+    }
+  });
+
+  els.bgModal?.addEventListener('click', (event) => {
+    if (event.target === els.bgModal) {
+      closeBgModal();
+    }
+  });
+
+  els.bgModal?.addEventListener('dragover', (event) => {
+    event.preventDefault();
+  });
+
+  els.bgModal?.addEventListener('drop', (event) => {
+    event.preventDefault();
+    const file = event.dataTransfer?.files?.[0];
+    if (file) {
+      stagePendingBackground(file);
+    }
+  });
+
   document.addEventListener('keydown', (event) => {
     if (event.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
       event.preventDefault();
       els.searchInput?.focus();
     } else if (event.key === 'Escape') {
-      if (!els.addModal?.classList.contains('is-hidden')) {
+      if (!els.bgModal?.classList.contains('is-hidden')) {
+        closeBgModal();
+      } else if (!els.addModal?.classList.contains('is-hidden')) {
         closeAddModal();
       } else if (!els.jsonModal?.classList.contains('is-hidden')) {
         closeJsonModal();
@@ -979,6 +1390,7 @@ async function init() {
   }
   hydrateLocalState();
   wireEvents();
+  hydrateCustomBackground();
   showFirstVisitNoticeIfNeeded();
   renderCatalog();
 

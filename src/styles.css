@@ -214,6 +214,8 @@ button {
 
 /* Main Layout */
 .main-content {
+  position: relative;
+  z-index: 1;
   padding-top: 36px;
   padding-bottom: 64px;
   display: flex;
@@ -668,6 +670,8 @@ button {
 
 /* Footer */
 .site-footer {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid var(--border-hairline);
   padding: 24px 0;
 }
@@ -973,6 +977,149 @@ button {
   display: flex;
   justify-content: center;
   padding-top: 8px;
+}
+
+/* Custom Background Layer & Modal */
+.custom-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+}
+
+.custom-bg-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.custom-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 17, 32, 0.58) 0%,
+    rgba(11, 17, 32, 0.48) 50%,
+    rgba(11, 17, 32, 0.68) 100%
+  );
+}
+
+.bg-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bg-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.bg-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 6px;
+  padding: 18px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-input);
+  transition: border-color 150ms var(--ease-snappy), background-color 150ms var(--ease-snappy);
+}
+
+.bg-option-card:hover {
+  border-color: var(--accent);
+  background-color: rgba(16, 185, 129, 0.08);
+}
+
+.bg-option-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.bg-option-desc {
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.bg-picker-actions {
+  justify-content: space-between;
+}
+
+.bg-preview-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background-color: #050811;
+}
+
+.bg-preview-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bg-confirm-caption {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  word-break: break-word;
+}
+
+.bg-mute-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-input);
+  cursor: pointer;
+}
+
+.bg-mute-option input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.bg-mute-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bg-mute-text strong {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.bg-mute-text span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 560px) {
+  .bg-options-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Low-spec (<= 4 GB RAM DDR3/DDR4) optimizations */
