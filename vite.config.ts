@@ -37,6 +37,10 @@ export default defineConfig(() => {
           if (fs.existsSync(rootGamesDir)) {
             fs.cpSync(rootGamesDir, path.resolve(distDir, 'games'), {recursive: true, force: true});
           }
+          const rootWebportSw = path.resolve(__dirname, 'webport-sw.js');
+          if (fs.existsSync(rootWebportSw)) {
+            fs.copyFileSync(rootWebportSw, path.resolve(distDir, 'webport-sw.js'));
+          }
         },
       },
     ],

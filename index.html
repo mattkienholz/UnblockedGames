@@ -58,6 +58,7 @@
           </p>
           <div class="hero-cta-row">
             <button type="button" class="btn-primary" id="play-featured-btn">Play Grid Viper</button>
+            <button type="button" class="btn-secondary" id="hero-add-btn">Add Iframe / Web Port</button>
           </div>
           <dl class="hero-metrics" aria-label="Catalog summary">
             <div class="metric-item">
@@ -181,7 +182,7 @@
         <div class="footer-actions">
           <button type="button" class="footer-link" id="footer-bg-btn">Change Background</button>
           <span aria-hidden="true">·</span>
-          <button type="button" class="footer-link" id="footer-add-btn">Add Custom Iframe</button>
+          <button type="button" class="footer-link" id="footer-add-btn">Add Iframe / Web Port</button>
           <span aria-hidden="true">·</span>
           <button type="button" class="footer-link" id="footer-json-btn">Export games.json</button>
           <span aria-hidden="true">·</span>
@@ -194,75 +195,157 @@
     <div class="modal-backdrop is-hidden" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
       <div class="modal-panel">
         <div class="modal-header">
-          <h2 class="modal-title" id="add-modal-title">Add Game Iframe</h2>
+          <div>
+            <h2 class="modal-title" id="add-modal-title">Add Custom Game</h2>
+            <p class="modal-subtitle" id="add-modal-subtitle">
+              Embed any website link or load a local web port folder.
+            </p>
+          </div>
           <button type="button" class="btn-ghost" id="add-modal-close" aria-label="Close modal">Close</button>
         </div>
-        <form id="add-game-form" class="modal-form">
-          <div class="form-row">
-            <label for="game-title-input" class="form-label">Game Title</label>
-            <input
-              type="text"
-              id="game-title-input"
-              class="form-input"
-              placeholder="e.g. Slope Run"
-              required
-              maxlength="48"
-            />
+
+        <div class="add-mode-tabs" role="tablist" aria-label="Custom game source">
+          <button
+            type="button"
+            class="add-mode-tab is-active"
+            data-add-mode="link"
+            role="tab"
+            aria-selected="true"
+          >
+            Website Link / Iframe
+          </button>
+          <button
+            type="button"
+            class="add-mode-tab"
+            data-add-mode="webport"
+            role="tab"
+            aria-selected="false"
+          >
+            Web Port Folder
+          </button>
+        </div>
+
+        <form id="add-game-form" class="modal-form" novalidate>
+          <!-- Website Link / Iframe Pane -->
+          <div id="add-link-pane" class="add-mode-pane">
+            <div class="form-row">
+              <label for="game-iframe-input" class="form-label">Website Link or Embed Code</label>
+              <div class="link-input-row">
+                <input
+                  type="text"
+                  id="game-iframe-input"
+                  class="form-input"
+                  placeholder="e.g. poki.com, https://example.com/game, or <iframe>..."
+                  autocomplete="off"
+                />
+                <button type="button" class="btn-secondary link-paste-btn" id="paste-link-btn">
+                  Paste
+                </button>
+              </div>
+              <p class="link-preview-status is-hidden" id="link-preview-status"></p>
+              <p class="form-help">
+                Paste any website URL (https:// is added automatically), a ./games/ path, or a full &lt;iframe&gt; tag.
+              </p>
+            </div>
           </div>
 
-          <div class="form-grid-2">
-            <div class="form-row">
-              <label for="game-category-input" class="form-label">Category</label>
-              <select id="game-category-input" class="form-input">
-                <option value="Arcade">Arcade</option>
-                <option value="Puzzle">Puzzle</option>
-                <option value="Action">Action</option>
-                <option value="Classic">Classic</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="game-controls-input" class="form-label">Controls</label>
-              <input
-                type="text"
-                id="game-controls-input"
-                class="form-input"
-                placeholder="e.g. Arrow Keys / Mouse"
-                value="Keyboard / Mouse"
-                maxlength="32"
-              />
-            </div>
-          </div>
+          <!-- Web Port Folder Pane -->
+          <div id="add-webport-pane" class="add-mode-pane is-hidden">
+            <div class="webport-dropzone" id="webport-dropzone">
+              <div id="webport-empty-state" class="webport-empty-state">
+                <p class="webport-drop-title">Drop a web port folder or HTML file here</p>
+                <p class="webport-drop-desc">
+                  Reads your entire game folder including index.html, scripts, styles, WASM, and assets.
+                </p>
+                <div class="webport-pick-actions">
+                  <button type="button" class="btn-primary" id="pick-webport-folder-btn">
+                    Choose Game Folder
+                  </button>
+                  <button type="button" class="btn-secondary" id="pick-webport-file-btn">
+                    Single HTML File
+                  </button>
+                </div>
+              </div>
 
-          <div class="form-row">
-            <label for="game-iframe-input" class="form-label">Iframe HTML or Game URL</label>
-            <textarea
-              id="game-iframe-input"
-              class="form-textarea"
-              rows="3"
-              placeholder='<iframe src="https://example.com/game/" allowfullscreen></iframe>'
-              required
-            ></textarea>
+              <div id="webport-summary-state" class="webport-summary-state is-hidden">
+                <div class="webport-summary-head">
+                  <div>
+                    <p class="webport-folder-name" id="webport-folder-name">Web Port Folder</p>
+                    <p class="webport-folder-stats" id="webport-folder-stats">0 files</p>
+                  </div>
+                  <button type="button" class="btn-ghost" id="webport-change-btn">Change</button>
+                </div>
+                <div class="form-row" id="webport-entry-row">
+                  <label for="webport-entry-select" class="form-label">Launch HTML File</label>
+                  <select id="webport-entry-select" class="form-input"></select>
+                </div>
+              </div>
+
+              <input type="file" id="webport-folder-input" webkitdirectory directory multiple hidden />
+              <input type="file" id="webport-file-input" accept=".html,.htm" hidden />
+            </div>
             <p class="form-help">
-              Paste a full &lt;iframe&gt; tag from games.json or a direct https:// or ./games/ URL.
+              Web port files stay saved locally in this browser so you can launch them anytime.
             </p>
           </div>
 
           <div class="form-row">
-            <label for="game-desc-input" class="form-label">Short Description</label>
+            <label for="game-title-input" class="form-label">
+              Game Title <span class="form-optional">(auto-filled if left blank)</span>
+            </label>
             <input
               type="text"
-              id="game-desc-input"
+              id="game-title-input"
               class="form-input"
-              placeholder="One-line summary of the game"
-              maxlength="120"
+              placeholder="Auto-filled from link or folder name"
+              maxlength="48"
             />
           </div>
+
+          <details class="form-details" id="add-extra-details">
+            <summary class="form-details-summary">More details (Category, Controls, Description)</summary>
+            <div class="form-details-body">
+              <div class="form-grid-2">
+                <div class="form-row">
+                  <label for="game-category-input" class="form-label">Category</label>
+                  <select id="game-category-input" class="form-input">
+                    <option value="Arcade">Arcade</option>
+                    <option value="Puzzle">Puzzle</option>
+                    <option value="Action">Action</option>
+                    <option value="Classic">Classic</option>
+                  </select>
+                </div>
+                <div class="form-row">
+                  <label for="game-controls-input" class="form-label">Controls</label>
+                  <input
+                    type="text"
+                    id="game-controls-input"
+                    class="form-input"
+                    placeholder="e.g. Arrow Keys / Mouse"
+                    value="Keyboard / Mouse"
+                    maxlength="32"
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label for="game-desc-input" class="form-label">Short Description</label>
+                <input
+                  type="text"
+                  id="game-desc-input"
+                  class="form-input"
+                  placeholder="One-line summary of the game"
+                  maxlength="120"
+                />
+              </div>
+            </div>
+          </details>
 
           <p class="form-error is-hidden" id="add-form-error" role="alert"></p>
 
           <div class="modal-actions">
             <button type="button" class="btn-secondary" id="add-cancel-btn">Cancel</button>
-            <button type="submit" class="btn-primary">Save to Library</button>
+            <button type="submit" class="btn-primary" id="add-submit-btn">Add &amp; Play</button>
           </div>
         </form>
       </div>
