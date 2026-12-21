@@ -235,13 +235,13 @@
     "iframe": "<iframe src=\"./games/andys-apple-farm/index.html\" title=\"Andy's Apple Farm\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "coin-dash",
-    "title": "Coin Dash",
-    "category": "Arcade",
-    "controls": "Arrow Keys / Space",
-    "description": "Sprint across suspended lane tracks collecting gold tokens while leaping over spikes.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "megabonk",
+    "title": "Megabonk",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space",
+    "description": "Fight through hordes of enemies, smash mobs, and stack chaotic upgrades in this 3D roguelike survival action game.",
+    "thumbnail": "./src/assets/images/megabonk.png",
+    "iframe": "<iframe src=\"./games/megabonk/index.html\" title=\"Megabonk\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "pipe-flow",
