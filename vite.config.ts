@@ -37,6 +37,21 @@ export default defineConfig(() => {
           if (fs.existsSync(rootGamesDir)) {
             fs.cpSync(rootGamesDir, path.resolve(distDir, 'games'), {recursive: true, force: true});
           }
+          const rootWallpapersJson = path.resolve(__dirname, 'wallpapers.json');
+          if (fs.existsSync(rootWallpapersJson)) {
+            fs.copyFileSync(rootWallpapersJson, path.resolve(distDir, 'wallpapers.json'));
+          }
+          const rootWallpapersDir = path.resolve(__dirname, 'wallpapers');
+          if (fs.existsSync(rootWallpapersDir)) {
+            fs.cpSync(rootWallpapersDir, path.resolve(distDir, 'wallpapers'), {recursive: true, force: true});
+          }
+          const rootAnimatedWallpapersDir = path.resolve(__dirname, 'animated-wallpapers');
+          if (fs.existsSync(rootAnimatedWallpapersDir)) {
+            fs.cpSync(rootAnimatedWallpapersDir, path.resolve(distDir, 'animated-wallpapers'), {
+              recursive: true,
+              force: true,
+            });
+          }
         },
       },
     ],

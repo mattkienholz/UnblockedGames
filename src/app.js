@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   customGames: 'pocketarcade_custom_games_v1',
   iframeOverrides: 'pocketarcade_iframe_overrides_v1',
   noticeDismissed: 'pocketarcade_notice_dismissed_v1',
+  bgPreset: 'pocketarcade_bg_preset_v1',
 };
 
 const LOW_SPEC_BATCH_SIZE = 12;
@@ -43,8 +44,14 @@ const state = {
   lowSpecLimit: LOW_SPEC_BATCH_SIZE,
   customBgType: null,
   customBgUrl: null,
+  customBgIsObjectUrl: false,
+  customBgPresetId: null,
   customBgMuted: true,
   pendingBg: null,
+  featuredWallpapers: [],
+  wallpapersLoading: true,
+  wallpapersError: '',
+  bgFilter: 'featured',
 };
 
 const els = {
@@ -93,6 +100,10 @@ const els = {
   bgModalSubtitle: document.getElementById('bg-modal-subtitle'),
   bgPickerStep: document.getElementById('bg-picker-step'),
   bgConfirmStep: document.getElementById('bg-confirm-step'),
+  bgFeaturedCount: document.getElementById('bg-featured-count'),
+  bgFilterTabs: Array.from(document.querySelectorAll('#bg-filter-tabs .bg-filter-tab')),
+  bgFeaturedStatus: document.getElementById('bg-featured-status'),
+  bgFeaturedGrid: document.getElementById('bg-featured-grid'),
   bgPickImageBtn: document.getElementById('bg-pick-image-btn'),
   bgPickVideoBtn: document.getElementById('bg-pick-video-btn'),
   bgImageInput: document.getElementById('bg-image-input'),
@@ -189,12 +200,47 @@ function detachAudioUnlock() {
   pendingAudioUnlockHandler = null;
 }
 
+function extractSafeMediaSrc(rawSrc) {
+  if (typeof rawSrc !== 'string') {
+    return null;
+  }
+  const trimmed = rawSrc.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (trimmed.startsWith('./') || trimmed.startsWith('/') || trimmed.startsWith('../')) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function isWallpaperSlotActive(entry) {
+  if (!entry || entry.enabled === false) {
+    return false;
+  }
+  const type = entry.type === 'video' ? 'video' : entry.type === 'image' ? 'image' : null;
+  if (!type) {
+    return false;
+  }
+  return Boolean(extractSafeMediaSrc(entry.src));
+}
+
 function clearCustomBackgroundMedia() {
   detachAudioUnlock();
-  if (state.customBgUrl) {
+  if (state.customBgUrl && state.customBgIsObjectUrl) {
     URL.revokeObjectURL(state.customBgUrl);
-    state.customBgUrl = null;
   }
+  state.customBgUrl = null;
+  state.customBgIsObjectUrl = false;
+  state.customBgPresetId = null;
   state.customBgType = null;
   state.customBgMuted = true;
 
@@ -223,14 +269,15 @@ function syncCustomBackgroundAudio() {
   }
 }
 
-function applyCustomBackground(type, blob, muted = true) {
-  if (!els.customBgLayer || !blob) {
+function applyCustomBackgroundUrl(type, url, muted = true, options = {}) {
+  if (!els.customBgLayer || !url) {
     return;
   }
   clearCustomBackgroundMedia();
 
-  const url = URL.createObjectURL(blob);
   state.customBgUrl = url;
+  state.customBgIsObjectUrl = Boolean(options.isObjectUrl);
+  state.customBgPresetId = options.presetId || null;
   state.customBgType = type;
   state.customBgMuted = Boolean(muted);
 
@@ -272,8 +319,16 @@ function applyCustomBackground(type, blob, muted = true) {
   }
 }
 
+function applyCustomBackground(type, blob, muted = true) {
+  if (!blob) {
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  applyCustomBackgroundUrl(type, url, muted, { isObjectUrl: true, presetId: null });
+}
+
 function clearPendingBgPreview() {
-  if (state.pendingBg?.previewUrl) {
+  if (state.pendingBg?.previewUrl && state.pendingBg.isObjectUrl) {
     URL.revokeObjectURL(state.pendingBg.previewUrl);
   }
   state.pendingBg = null;
@@ -290,17 +345,242 @@ function clearPendingBgPreview() {
   }
 }
 
+function pauseFeaturedGridVideos() {
+  if (!els.bgFeaturedGrid) {
+    return;
+  }
+  const videos = els.bgFeaturedGrid.querySelectorAll('video');
+  for (const video of videos) {
+    try {
+      video.pause();
+    } catch {
+      // Ignore pause errors
+    }
+  }
+}
+
+function setBgFilter(filterKey) {
+  state.bgFilter = filterKey;
+  for (const tab of els.bgFilterTabs) {
+    const isActive = tab.getAttribute('data-bg-filter') === filterKey;
+    tab.classList.toggle('is-active', isActive);
+    tab.setAttribute('aria-selected', String(isActive));
+  }
+  renderFeaturedWallpapers();
+}
+
+function renderFeaturedWallpapers() {
+  if (!els.bgFeaturedGrid || !els.bgFeaturedStatus || !els.bgFeaturedCount) {
+    return;
+  }
+
+  const slots = state.featuredWallpapers;
+  const activeCount = slots.filter(isWallpaperSlotActive).length;
+
+  if (state.wallpapersLoading) {
+    els.bgFeaturedCount.textContent = 'Loading wallpapers.json...';
+    els.bgFeaturedStatus.textContent = 'Loading featured wallpapers...';
+    els.bgFeaturedStatus.classList.remove('is-hidden');
+    els.bgFeaturedGrid.innerHTML = '';
+    return;
+  }
+
+  if (state.wallpapersError) {
+    els.bgFeaturedCount.textContent = 'Unable to load wallpapers.json';
+    els.bgFeaturedStatus.textContent = state.wallpapersError;
+    els.bgFeaturedStatus.classList.remove('is-hidden');
+    els.bgFeaturedGrid.innerHTML = '';
+    return;
+  }
+
+  els.bgFeaturedCount.textContent = `${activeCount} active · ${slots.length} ${slots.length === 1 ? 'slot' : 'slots'}`;
+
+  let visible = [];
+  if (state.bgFilter === 'all') {
+    visible = slots;
+  } else if (state.bgFilter === 'image') {
+    visible = slots.filter((entry) => isWallpaperSlotActive(entry) && entry.type === 'image');
+  } else if (state.bgFilter === 'video') {
+    visible = slots.filter((entry) => isWallpaperSlotActive(entry) && entry.type === 'video');
+  } else {
+    visible = slots.filter(isWallpaperSlotActive);
+  }
+
+  if (visible.length === 0) {
+    els.bgFeaturedStatus.textContent =
+      state.bgFilter === 'image'
+        ? 'No active image wallpapers yet. Add files to ./wallpapers/ and enable a slot in wallpapers.json.'
+        : state.bgFilter === 'video'
+          ? 'No active animated wallpapers yet. Add videos to ./animated-wallpapers/ and enable a slot in wallpapers.json.'
+          : 'No featured wallpapers enabled yet. Edit wallpapers.json to enable any of the 50 slots.';
+    els.bgFeaturedStatus.classList.remove('is-hidden');
+    els.bgFeaturedGrid.innerHTML = '';
+    return;
+  }
+
+  els.bgFeaturedStatus.classList.add('is-hidden');
+  els.bgFeaturedGrid.innerHTML = '';
+
+  const fragment = document.createDocumentFragment();
+  for (const entry of visible) {
+    const slotNum = entry.slot ?? '';
+    const active = isWallpaperSlotActive(entry);
+
+    if (!active) {
+      const emptyCard = document.createElement('div');
+      emptyCard.className = 'bg-slot-empty';
+
+      const idx = document.createElement('span');
+      idx.className = 'bg-slot-index';
+      idx.textContent = `Slot ${slotNum} · ${entry.type === 'video' ? 'Animated' : 'Image'}`;
+
+      const hint = document.createElement('span');
+      hint.className = 'bg-slot-hint';
+      hint.textContent =
+        entry.type === 'video' ? 'Empty · ./animated-wallpapers/' : 'Empty · ./wallpapers/';
+
+      emptyCard.appendChild(idx);
+      emptyCard.appendChild(hint);
+      fragment.appendChild(emptyCard);
+      continue;
+    }
+
+    const safeSrc = extractSafeMediaSrc(entry.src);
+    const isCurrent = Boolean(state.customBgPresetId && state.customBgPresetId === entry.id);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `bg-wallpaper-card${isCurrent ? ' is-current' : ''}`;
+    card.setAttribute('aria-label', `Preview ${entry.title || `Slot ${slotNum}`}`);
+
+    const media = document.createElement('div');
+    media.className = 'bg-wallpaper-media';
+
+    if (entry.type === 'image') {
+      const img = document.createElement('img');
+      img.src = safeSrc;
+      img.alt = entry.title || `Wallpaper slot ${slotNum}`;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.setAttribute('referrerPolicy', 'no-referrer');
+      img.addEventListener('error', () => {
+        media.innerHTML = '';
+        const fallback = document.createElement('div');
+        fallback.className = 'bg-wallpaper-fallback';
+        fallback.textContent = 'Preview unavailable';
+        media.appendChild(fallback);
+      });
+      media.appendChild(img);
+    } else {
+      const video = document.createElement('video');
+      video.src = `${safeSrc}#t=0.5`;
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.addEventListener('error', () => {
+        media.innerHTML = '';
+        const fallback = document.createElement('div');
+        fallback.className = 'bg-wallpaper-fallback';
+        fallback.textContent = 'Video preview unavailable';
+        media.appendChild(fallback);
+      });
+      if (!state.isLowSpec) {
+        card.addEventListener('mouseenter', () => {
+          video.play().catch(() => {});
+        });
+        card.addEventListener('mouseleave', () => {
+          video.pause();
+        });
+        card.addEventListener('focus', () => {
+          video.play().catch(() => {});
+        });
+        card.addEventListener('blur', () => {
+          video.pause();
+        });
+      }
+      media.appendChild(video);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'bg-wallpaper-body';
+
+    const title = document.createElement('span');
+    title.className = 'bg-wallpaper-title';
+    title.textContent = entry.title || `Wallpaper ${slotNum}`;
+
+    const meta = document.createElement('span');
+    meta.className = 'bg-wallpaper-meta';
+    const typeLabel = entry.type === 'video' ? 'Animated' : 'Image';
+    meta.textContent = isCurrent
+      ? `Slot ${slotNum} · ${typeLabel} · Active`
+      : `Slot ${slotNum} · ${typeLabel}`;
+
+    body.appendChild(title);
+    body.appendChild(meta);
+    card.appendChild(media);
+    card.appendChild(body);
+
+    card.addEventListener('click', () => {
+      stagePendingPresetBackground(entry);
+    });
+
+    fragment.appendChild(card);
+  }
+
+  els.bgFeaturedGrid.appendChild(fragment);
+}
+
+function showBgConfirmUi(mediaType, previewUrl, displayName, defaultMuted = true) {
+  els.bgPickerStep?.classList.add('is-hidden');
+  els.bgConfirmStep?.classList.remove('is-hidden');
+
+  if (mediaType === 'image') {
+    if (els.bgModalSubtitle) {
+      els.bgModalSubtitle.textContent = 'Review your image and click Confirm to apply it.';
+    }
+    if (els.bgPreviewImage) {
+      els.bgPreviewImage.src = previewUrl;
+      els.bgPreviewImage.classList.remove('is-hidden');
+    }
+    els.bgMuteRow?.classList.add('is-hidden');
+    if (els.bgConfirmCaption) {
+      els.bgConfirmCaption.textContent = `Confirm "${displayName}" as your background image?`;
+    }
+  } else {
+    if (els.bgModalSubtitle) {
+      els.bgModalSubtitle.textContent =
+        'Review your animated video, choose your audio preference, and click Confirm.';
+    }
+    if (els.bgMuteCheckbox) {
+      els.bgMuteCheckbox.checked = Boolean(defaultMuted);
+    }
+    els.bgMuteRow?.classList.remove('is-hidden');
+    if (els.bgPreviewVideo) {
+      els.bgPreviewVideo.src = previewUrl;
+      els.bgPreviewVideo.muted = Boolean(defaultMuted);
+      els.bgPreviewVideo.classList.remove('is-hidden');
+      els.bgPreviewVideo.play().catch(() => {});
+    }
+    if (els.bgConfirmCaption) {
+      els.bgConfirmCaption.textContent = `Confirm "${displayName}" as your animated background?`;
+    }
+  }
+}
+
 function showBgPickerStep() {
   clearPendingBgPreview();
   els.bgFormError?.classList.add('is-hidden');
   els.bgConfirmStep?.classList.add('is-hidden');
   els.bgPickerStep?.classList.remove('is-hidden');
   if (els.bgModalSubtitle) {
-    els.bgModalSubtitle.textContent = 'Choose an image or animated video for the site background.';
+    els.bgModalSubtitle.textContent =
+      'Pick a featured wallpaper from wallpapers.json or upload your own image or video.';
   }
   if (els.bgResetBtn) {
     els.bgResetBtn.classList.toggle('is-hidden', !state.customBgType);
   }
+  renderFeaturedWallpapers();
 }
 
 function openBgModal() {
@@ -312,8 +592,34 @@ function openBgModal() {
 }
 
 function closeBgModal() {
+  pauseFeaturedGridVideos();
   clearPendingBgPreview();
   els.bgModal?.classList.add('is-hidden');
+}
+
+function stagePendingPresetBackground(entry) {
+  const safeSrc = extractSafeMediaSrc(entry?.src);
+  if (!safeSrc) {
+    return;
+  }
+  const mediaType = entry.type === 'video' ? 'video' : 'image';
+  const defaultMuted = entry.muted !== false;
+
+  pauseFeaturedGridVideos();
+  clearPendingBgPreview();
+  els.bgFormError?.classList.add('is-hidden');
+
+  state.pendingBg = {
+    mode: 'preset',
+    presetId: entry.id || `slot-${entry.slot}`,
+    type: mediaType,
+    src: safeSrc,
+    name: entry.title || `Wallpaper ${entry.slot || ''}`.trim(),
+    previewUrl: safeSrc,
+    isObjectUrl: false,
+  };
+
+  showBgConfirmUi(mediaType, safeSrc, state.pendingBg.name, defaultMuted);
 }
 
 function stagePendingBackground(file, forcedType = null) {
@@ -352,76 +658,111 @@ function stagePendingBackground(file, forcedType = null) {
     return;
   }
 
+  pauseFeaturedGridVideos();
   clearPendingBgPreview();
   els.bgFormError?.classList.add('is-hidden');
 
   const previewUrl = URL.createObjectURL(file);
   state.pendingBg = {
+    mode: 'upload',
     type: mediaType,
     file,
     name: file.name || (mediaType === 'image' ? 'Image' : 'Video'),
     previewUrl,
+    isObjectUrl: true,
   };
 
-  els.bgPickerStep?.classList.add('is-hidden');
-  els.bgConfirmStep?.classList.remove('is-hidden');
-
-  if (mediaType === 'image') {
-    if (els.bgModalSubtitle) {
-      els.bgModalSubtitle.textContent = 'Review your image and click Confirm to apply it.';
-    }
-    if (els.bgPreviewImage) {
-      els.bgPreviewImage.src = previewUrl;
-      els.bgPreviewImage.classList.remove('is-hidden');
-    }
-    els.bgMuteRow?.classList.add('is-hidden');
-    if (els.bgConfirmCaption) {
-      els.bgConfirmCaption.textContent = `Confirm "${state.pendingBg.name}" as your background image?`;
-    }
-  } else {
-    if (els.bgModalSubtitle) {
-      els.bgModalSubtitle.textContent =
-        'Review your animated video, choose your audio preference, and click Confirm.';
-    }
-    if (els.bgMuteCheckbox) {
-      els.bgMuteCheckbox.checked = true;
-    }
-    els.bgMuteRow?.classList.remove('is-hidden');
-    if (els.bgPreviewVideo) {
-      els.bgPreviewVideo.src = previewUrl;
-      els.bgPreviewVideo.muted = true;
-      els.bgPreviewVideo.classList.remove('is-hidden');
-      els.bgPreviewVideo.play().catch(() => {});
-    }
-    if (els.bgConfirmCaption) {
-      els.bgConfirmCaption.textContent = `Confirm "${state.pendingBg.name}" as your animated background?`;
-    }
-  }
+  showBgConfirmUi(mediaType, previewUrl, state.pendingBg.name, true);
 }
 
 async function confirmPendingBackground() {
   if (!state.pendingBg) {
     return;
   }
-  const { type, file, name } = state.pendingBg;
-  const muted = type === 'video' ? Boolean(els.bgMuteCheckbox?.checked ?? true) : true;
+  const pending = state.pendingBg;
+  const muted = pending.type === 'video' ? Boolean(els.bgMuteCheckbox?.checked ?? true) : true;
 
-  applyCustomBackground(type, file, muted);
-  await saveBgRecord({ type, blob: file, muted, name });
+  if (pending.mode === 'preset') {
+    applyCustomBackgroundUrl(pending.type, pending.src, muted, {
+      isObjectUrl: false,
+      presetId: pending.presetId,
+    });
+    writeStorageJson(STORAGE_KEYS.bgPreset, {
+      id: pending.presetId,
+      type: pending.type,
+      src: pending.src,
+      name: pending.name,
+      muted,
+    });
+    await clearBgRecord();
+  } else {
+    applyCustomBackground(pending.type, pending.file, muted);
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.bgPreset);
+    } catch {
+      // Ignore storage errors
+    }
+    await saveBgRecord({ type: pending.type, blob: pending.file, muted, name: pending.name });
+  }
   closeBgModal();
 }
 
 async function resetCustomBackground() {
   clearCustomBackgroundMedia();
+  try {
+    window.localStorage.removeItem(STORAGE_KEYS.bgPreset);
+  } catch {
+    // Ignore storage errors
+  }
   await clearBgRecord();
   closeBgModal();
 }
 
 async function hydrateCustomBackground() {
+  const savedPreset = readStorageJson(STORAGE_KEYS.bgPreset, null);
+  if (savedPreset && (savedPreset.type === 'image' || savedPreset.type === 'video')) {
+    const safeSrc = extractSafeMediaSrc(savedPreset.src);
+    if (safeSrc) {
+      applyCustomBackgroundUrl(savedPreset.type, safeSrc, savedPreset.muted !== false, {
+        isObjectUrl: false,
+        presetId: savedPreset.id || null,
+      });
+      return;
+    }
+  }
   const saved = await loadBgRecord();
   if (saved && saved.blob && (saved.type === 'image' || saved.type === 'video')) {
     applyCustomBackground(saved.type, saved.blob, saved.muted !== false);
   }
+}
+
+async function loadWallpapersCatalog() {
+  try {
+    const response = await fetch('./wallpapers.json');
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    const data = await response.json();
+    if (!Array.isArray(data)) {
+      throw new Error('Invalid wallpapers.json array');
+    }
+    state.featuredWallpapers = data.map((entry, idx) => ({
+      slot: typeof entry?.slot === 'number' ? entry.slot : idx + 1,
+      id: typeof entry?.id === 'string' && entry.id.trim() ? entry.id.trim() : `slot-${idx + 1}`,
+      title: typeof entry?.title === 'string' ? entry.title.trim() : `Wallpaper Slot ${idx + 1}`,
+      type: entry?.type === 'video' ? 'video' : 'image',
+      src: typeof entry?.src === 'string' ? entry.src.trim() : '',
+      description: typeof entry?.description === 'string' ? entry.description.trim() : '',
+      muted: entry?.muted !== false,
+      enabled: entry?.enabled !== false,
+    }));
+    state.wallpapersLoading = false;
+    state.wallpapersError = '';
+  } catch {
+    state.wallpapersLoading = false;
+    state.wallpapersError = 'Could not load wallpapers.json. Verify the JSON file is valid and reachable.';
+  }
+  renderFeaturedWallpapers();
 }
 
 function readStorageJson(key, fallback) {
@@ -1174,6 +1515,13 @@ function wireEvents() {
     resetCustomBackground();
   });
 
+  for (const tab of els.bgFilterTabs) {
+    tab.addEventListener('click', () => {
+      const filterKey = tab.getAttribute('data-bg-filter') || 'featured';
+      setBgFilter(filterKey);
+    });
+  }
+
   els.bgPickImageBtn?.addEventListener('click', () => {
     els.bgImageInput?.click();
   });
@@ -1282,6 +1630,7 @@ async function init() {
   hydrateLocalState();
   wireEvents();
   hydrateCustomBackground();
+  loadWallpapersCatalog();
   showFirstVisitNoticeIfNeeded();
   renderCatalog();
 

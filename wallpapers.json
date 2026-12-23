@@ -1,0 +1,502 @@
+[
+  {
+    "slot": 1,
+    "id": "verity-funk",
+    "title": "Verity FUNK",
+    "type": "image",
+    "src": "./wallpapers/VerityFUNK_ae588da9.PNG",
+    "description": "Featured static wallpaper.",
+    "muted": false,
+    "enabled": true
+  },
+  {
+    "slot": 2,
+    "id": "mario-reese-puffs",
+    "title": "Mario Vibing to Reese's Puffs",
+    "type": "video",
+    "src": "./animated-wallpapers/Mario_vibing_to_reese_puffs_413c74b6.mp4",
+    "description": "Featured animated wallpaper.",
+    "muted": true,
+    "enabled": true
+  },
+  {
+    "slot": 3,
+    "id": "slot-03",
+    "title": "Wallpaper Slot 3",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 4,
+    "id": "slot-04",
+    "title": "Wallpaper Slot 4",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 5,
+    "id": "slot-05",
+    "title": "Wallpaper Slot 5",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 6,
+    "id": "slot-06",
+    "title": "Wallpaper Slot 6",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 7,
+    "id": "slot-07",
+    "title": "Wallpaper Slot 7",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 8,
+    "id": "slot-08",
+    "title": "Wallpaper Slot 8",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 9,
+    "id": "slot-09",
+    "title": "Wallpaper Slot 9",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 10,
+    "id": "slot-10",
+    "title": "Wallpaper Slot 10",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 11,
+    "id": "slot-11",
+    "title": "Wallpaper Slot 11",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 12,
+    "id": "slot-12",
+    "title": "Wallpaper Slot 12",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 13,
+    "id": "slot-13",
+    "title": "Wallpaper Slot 13",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 14,
+    "id": "slot-14",
+    "title": "Wallpaper Slot 14",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 15,
+    "id": "slot-15",
+    "title": "Wallpaper Slot 15",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 16,
+    "id": "slot-16",
+    "title": "Wallpaper Slot 16",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 17,
+    "id": "slot-17",
+    "title": "Wallpaper Slot 17",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 18,
+    "id": "slot-18",
+    "title": "Wallpaper Slot 18",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 19,
+    "id": "slot-19",
+    "title": "Wallpaper Slot 19",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 20,
+    "id": "slot-20",
+    "title": "Wallpaper Slot 20",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 21,
+    "id": "slot-21",
+    "title": "Wallpaper Slot 21",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 22,
+    "id": "slot-22",
+    "title": "Wallpaper Slot 22",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 23,
+    "id": "slot-23",
+    "title": "Wallpaper Slot 23",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 24,
+    "id": "slot-24",
+    "title": "Wallpaper Slot 24",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 25,
+    "id": "slot-25",
+    "title": "Wallpaper Slot 25",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 26,
+    "id": "slot-26",
+    "title": "Wallpaper Slot 26",
+    "type": "image",
+    "src": "",
+    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "muted": false,
+    "enabled": false
+  },
+  {
+    "slot": 27,
+    "id": "slot-27",
+    "title": "Animated Wallpaper Slot 27",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 28,
+    "id": "slot-28",
+    "title": "Animated Wallpaper Slot 28",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 29,
+    "id": "slot-29",
+    "title": "Animated Wallpaper Slot 29",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 30,
+    "id": "slot-30",
+    "title": "Animated Wallpaper Slot 30",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 31,
+    "id": "slot-31",
+    "title": "Animated Wallpaper Slot 31",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 32,
+    "id": "slot-32",
+    "title": "Animated Wallpaper Slot 32",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 33,
+    "id": "slot-33",
+    "title": "Animated Wallpaper Slot 33",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 34,
+    "id": "slot-34",
+    "title": "Animated Wallpaper Slot 34",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 35,
+    "id": "slot-35",
+    "title": "Animated Wallpaper Slot 35",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 36,
+    "id": "slot-36",
+    "title": "Animated Wallpaper Slot 36",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 37,
+    "id": "slot-37",
+    "title": "Animated Wallpaper Slot 37",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 38,
+    "id": "slot-38",
+    "title": "Animated Wallpaper Slot 38",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 39,
+    "id": "slot-39",
+    "title": "Animated Wallpaper Slot 39",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 40,
+    "id": "slot-40",
+    "title": "Animated Wallpaper Slot 40",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 41,
+    "id": "slot-41",
+    "title": "Animated Wallpaper Slot 41",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 42,
+    "id": "slot-42",
+    "title": "Animated Wallpaper Slot 42",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 43,
+    "id": "slot-43",
+    "title": "Animated Wallpaper Slot 43",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 44,
+    "id": "slot-44",
+    "title": "Animated Wallpaper Slot 44",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 45,
+    "id": "slot-45",
+    "title": "Animated Wallpaper Slot 45",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 46,
+    "id": "slot-46",
+    "title": "Animated Wallpaper Slot 46",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 47,
+    "id": "slot-47",
+    "title": "Animated Wallpaper Slot 47",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 48,
+    "id": "slot-48",
+    "title": "Animated Wallpaper Slot 48",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 49,
+    "id": "slot-49",
+    "title": "Animated Wallpaper Slot 49",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  },
+  {
+    "slot": 50,
+    "id": "slot-50",
+    "title": "Animated Wallpaper Slot 50",
+    "type": "video",
+    "src": "",
+    "description": "Add a video to ./animated-wallpapers/ and set src to enable.",
+    "muted": true,
+    "enabled": false
+  }
+]

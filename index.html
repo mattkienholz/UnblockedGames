@@ -272,12 +272,12 @@
       aria-modal="true"
       aria-labelledby="bg-modal-title"
     >
-      <div class="modal-panel">
+      <div class="modal-panel modal-panel-wide">
         <div class="modal-header">
           <div>
             <h2 class="modal-title" id="bg-modal-title">Change Background</h2>
             <p class="modal-subtitle" id="bg-modal-subtitle">
-              Choose an image or animated video for the site background.
+              Pick a featured wallpaper from wallpapers.json or upload your own image or video.
             </p>
           </div>
           <button type="button" class="btn-ghost" id="bg-modal-close" aria-label="Close modal">
@@ -286,23 +286,56 @@
         </div>
 
         <div id="bg-picker-step" class="bg-step">
-          <div class="bg-options-grid">
-            <button type="button" class="bg-option-card" id="bg-pick-image-btn">
-              <span class="bg-option-title">Image Background</span>
-              <span class="bg-option-desc">PNG, JPG, WebP, GIF, or any image file</span>
-            </button>
-            <button type="button" class="bg-option-card" id="bg-pick-video-btn">
-              <span class="bg-option-title">Animated Video Background</span>
-              <span class="bg-option-desc">MP4, WebM, MOV, OGG, or any video type</span>
-            </button>
+          <div class="bg-featured-section">
+            <div class="bg-section-header">
+              <div>
+                <h3 class="bg-section-title">Featured Wallpapers</h3>
+                <p class="bg-section-meta tabular-nums" id="bg-featured-count">Loading wallpapers.json...</p>
+              </div>
+              <div class="bg-filter-tabs" role="tablist" aria-label="Filter featured wallpapers" id="bg-filter-tabs">
+                <button type="button" class="bg-filter-tab is-active" data-bg-filter="featured" role="tab" aria-selected="true">
+                  Featured
+                </button>
+                <button type="button" class="bg-filter-tab" data-bg-filter="image" role="tab" aria-selected="false">
+                  Wallpapers
+                </button>
+                <button type="button" class="bg-filter-tab" data-bg-filter="video" role="tab" aria-selected="false">
+                  Animated
+                </button>
+                <button type="button" class="bg-filter-tab" data-bg-filter="all" role="tab" aria-selected="false">
+                  All 50 Slots
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-featured-status is-hidden" id="bg-featured-status" role="status"></div>
+            <div class="bg-featured-grid" id="bg-featured-grid"></div>
+          </div>
+
+          <div class="bg-divider" role="presentation"></div>
+
+          <div class="bg-upload-section">
+            <div class="bg-section-header">
+              <div>
+                <h3 class="bg-section-title">Upload Your Own</h3>
+                <p class="bg-section-meta">Files stay locally in this browser. You can also drop an image or video here.</p>
+              </div>
+            </div>
+            <div class="bg-options-grid">
+              <button type="button" class="bg-option-card" id="bg-pick-image-btn">
+                <span class="bg-option-title">Image Background</span>
+                <span class="bg-option-desc">PNG, JPG, WebP, GIF, or any image file</span>
+              </button>
+              <button type="button" class="bg-option-card" id="bg-pick-video-btn">
+                <span class="bg-option-title">Animated Video Background</span>
+                <span class="bg-option-desc">MP4, WebM, MOV, OGG, or any video type</span>
+              </button>
+            </div>
           </div>
 
           <input type="file" id="bg-image-input" accept="image/*" hidden />
           <input type="file" id="bg-video-input" accept="video/*" hidden />
 
-          <p class="form-help">
-            Files stay locally on your device in this browser. You can also drop an image or video here.
-          </p>
           <p class="form-error is-hidden" id="bg-form-error" role="alert"></p>
 
           <div class="modal-actions bg-picker-actions">

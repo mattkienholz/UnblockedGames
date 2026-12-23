@@ -1011,7 +1011,202 @@ button {
 .bg-step {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
+}
+
+.bg-featured-section,
+.bg-upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bg-divider {
+  height: 1px;
+  background-color: var(--border-hairline);
+}
+
+.bg-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bg-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.975rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.bg-section-meta {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.bg-filter-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.bg-filter-tab {
+  background: transparent;
+  border: 0;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 150ms var(--ease-snappy), color 150ms var(--ease-snappy);
+}
+
+.bg-filter-tab:hover {
+  color: var(--text-primary);
+}
+
+.bg-filter-tab.is-active {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.bg-featured-status {
+  padding: 20px 16px;
+  text-align: center;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.bg-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.bg-wallpaper-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-input);
+  overflow: hidden;
+  transition: border-color 150ms var(--ease-snappy), transform 150ms var(--ease-snappy);
+}
+
+.bg-wallpaper-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.bg-wallpaper-card.is-current {
+  border-color: var(--accent);
+}
+
+.bg-wallpaper-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #050811;
+  overflow: hidden;
+}
+
+.bg-wallpaper-media img,
+.bg-wallpaper-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bg-wallpaper-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-align: center;
+  background: linear-gradient(135deg, #0f172a 0%, #1b2742 100%);
+}
+
+.bg-wallpaper-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bg-wallpaper-title {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-wallpaper-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bg-wallpaper-card.is-current .bg-wallpaper-meta {
+  color: var(--accent);
+}
+
+.bg-slot-empty {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 112px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background-color: rgba(15, 23, 42, 0.55);
+}
+
+.bg-slot-index {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.bg-slot-hint {
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+  word-break: break-word;
 }
 
 .bg-options-grid {
@@ -1116,8 +1311,15 @@ button {
   color: var(--text-secondary);
 }
 
+@media (max-width: 720px) {
+  .bg-featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 560px) {
-  .bg-options-grid {
+  .bg-options-grid,
+  .bg-featured-grid {
     grid-template-columns: 1fr;
   }
 }
