@@ -244,13 +244,13 @@
     "iframe": "<iframe src=\"./games/megabonk/index.html\" title=\"Megabonk\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "Coming soon",
-    "title": "Coming soon",
-    "category": "Puzzle",
-    "controls": "Click to Rotate",
-    "description": "Rotate elbow and cross conduits to route steady pressure from source valve to drain.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "bendy-and-the-ink-machine",
+    "title": "Bendy and the Ink Machine",
+    "category": "Horror",
+    "controls": "WASD / Mouse / Space / E / Shift",
+    "description": "Explore the abandoned Joey Drew Studios, solve puzzles, and survive the ink-stained horrors in this Unity WebGL port of Bendy and the Ink Machine.",
+    "thumbnail": "./src/assets/images/bendy.png",
+    "iframe": "<iframe src=\"./games/bendy/index.html\" title=\"Bendy and the Ink Machine\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "Coming soon",
