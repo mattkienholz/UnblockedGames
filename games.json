@@ -203,7 +203,7 @@
     "category": "Classic",
     "controls": "Arrow Keys / Z / X / C",
     "description": "Explore the Underground, dodge bullet-hell attacks, and choose whether to fight or show mercy to every monster you meet.",
-    "thumbnail": "./src/assets/images/Site-community-image.webp",
+    "thumbnail": "./src/assets/images/Undertale.png",
     "iframe": "<iframe src=\"./games/undertale/index.html\" title=\"Undertale\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
