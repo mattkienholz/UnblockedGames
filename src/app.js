@@ -94,7 +94,7 @@ const els = {
   customBgLayer: document.getElementById('custom-bg-layer'),
   customBgImage: document.getElementById('custom-bg-image'),
   customBgVideo: document.getElementById('custom-bg-video'),
-  footerBgBtn: document.getElementById('footer-bg-btn'),
+  settingsBtn: document.getElementById('settings-btn'),
   bgModal: document.getElementById('bg-modal'),
   bgModalClose: document.getElementById('bg-modal-close'),
   bgModalSubtitle: document.getElementById('bg-modal-subtitle'),
@@ -1503,7 +1503,7 @@ function wireEvents() {
     els.noticeModal?.classList.add('is-hidden');
   });
 
-  els.footerBgBtn?.addEventListener('click', openBgModal);
+  els.settingsBtn?.addEventListener('click', openBgModal);
   els.bgModalClose?.addEventListener('click', closeBgModal);
   els.bgCancelBtn?.addEventListener('click', closeBgModal);
   els.bgConfirmCancelBtn?.addEventListener('click', closeBgModal);

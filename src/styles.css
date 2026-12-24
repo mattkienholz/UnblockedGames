@@ -152,6 +152,7 @@ button {
 .header-actions {
   display: flex;
   align-items: center;
+  gap: 20px;
   flex-shrink: 0;
 }
 
@@ -944,6 +945,14 @@ button {
 @media (max-width: 560px) {
   .container {
     padding-inline: 16px;
+  }
+
+  .header-inner {
+    gap: 12px;
+  }
+
+  .header-actions {
+    gap: 12px;
   }
 
   .games-grid {
