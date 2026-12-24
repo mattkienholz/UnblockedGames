@@ -267,7 +267,7 @@
     "category": "RPG",
     "controls": "Arrow Keys / Z / X / C",
     "description": "Fall into the Dark World with Kris, Susie, and Ralsei across Chapters 1 through 3 in this WebAssembly port of Deltarune.",
-    "thumbnail": "./src/assets/images/deltarune.png",
+    "thumbnail": "./src/assets/images/DELTARUNE.jpg",
     "iframe": "<iframe src=\"./games/deltarune/index.html\" title=\"Deltarune (Chapters 1-3)\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
