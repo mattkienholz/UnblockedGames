@@ -249,7 +249,7 @@
     "category": "Simulation",
     "controls": "WASD / Mouse / Space / Shift / Ctrl",
     "description": "Design and build rockets, launch spacecraft into orbit, and explore moons and planets in this Unity WebGL port of Kerbal Space Program.",
-    "thumbnail": "./src/assets/images/kerbal.png",
+    "thumbnail": "./src/assets/images/KERBAL.jpg",
     "iframe": "<iframe src=\"./games/Kerbal/index.html\" title=\"Kerbal Space Program\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
