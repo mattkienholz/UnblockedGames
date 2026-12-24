@@ -249,7 +249,7 @@
     "category": "Horror",
     "controls": "WASD / Mouse / Space / E / Shift",
     "description": "Explore the abandoned Joey Drew Studios, solve puzzles, and survive the ink-stained horrors in this Unity WebGL port of Bendy and the Ink Machine.",
-    "thumbnail": "./src/assets/images/bendy.png",
+    "thumbnail": "./src/assets/images/BATIMBETA.jpg",
     "iframe": "<iframe src=\"./games/bendy/index.html\" title=\"Bendy and the Ink Machine\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
