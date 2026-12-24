@@ -140,7 +140,7 @@
     "enabled": true
   },
   {
-    "slot": 14,
+    "slot": 15,
     "id": "BALDI",
     "title": "BALDI BASICS THE MUSICAL",
     "type": "video",
@@ -151,43 +151,43 @@
   },
   {
     "slot": 16,
-    "id": "slot-16",
-    "title": "Wallpaper Slot 16",
+    "id": "fnaf-world",
+    "title": "fnaf world",
     "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "src": "./wallpapers/fnafwORLD.jpg",
+    "description": "Static wallpaper.",
     "muted": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "slot": 17,
-    "id": "slot-17",
-    "title": "Wallpaper Slot 17",
+    "id": "GTA-3",
+    "title": "grand theft auto 3",
     "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "src": "./wallpapers/GDA3.jpg",
+    "description": "Static wallpaper.",
     "muted": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "slot": 18,
-    "id": "slot-18",
-    "title": "Wallpaper Slot 18",
+    "id": "bendy",
+    "title": "bendy and the ink machine",
     "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "src": "./wallpapers/BENDYANDYOURLIBRARY.png",
+    "description": "Static wallpaper.",
     "muted": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "slot": 19,
-    "id": "slot-19",
-    "title": "Wallpaper Slot 19",
+    "id": "tomb-of-the-mask",
+    "title": "tomb of the mask",
     "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
+    "src": "./wallpapers/tombofthestupidassmask.png",
+    "description": "Static wallpaper.",
     "muted": false,
-    "enabled": false
+    "enabled": true
   },
   {
     "slot": 20,
