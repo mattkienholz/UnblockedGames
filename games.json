@@ -271,13 +271,13 @@
     "iframe": "<iframe src=\"./games/deltarune/index.html\" title=\"Deltarune (Chapters 1-3)\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "Coming soon",
-    "title": "Coming soon",
-    "category": "Classic",
-    "controls": "Mouse / Tap",
-    "description": "Outsmart the board on classic 3x3 or extended 4x4 grids in quick head-to-head rounds.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "karlson",
+    "title": "Karlson",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / Shift / E",
+    "description": "Wall-run, slow down time, and blast through enemies in Dani's fast-paced 3D parkour FPS.",
+    "thumbnail": "./src/assets/images/karlson.png",
+    "iframe": "<iframe src=\"./games/karlson/index.html\" title=\"Karlson\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "Coming soon",
