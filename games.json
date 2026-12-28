@@ -276,7 +276,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Space / Shift / E",
     "description": "Wall-run, slow down time, and blast through enemies in Dani's fast-paced 3D parkour FPS.",
-    "thumbnail": "./src/assets/images/karlson.png",
+    "thumbnail": "./src/assets/images/Karlson.png",
     "iframe": "<iframe src=\"./games/karlson/index.html\" title=\"Karlson\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
