@@ -1,1 +1,0 @@
-var e=.6,t=.07,n=.45;function r(e,t,n){return n?e+t:e}function i(e,t,n,r,i){if(i<=.5||e*e+t*t<=.5625)return!1;let a=r-n,o=e*Math.sin(a)-t*Math.cos(a),s=e*Math.cos(a)+t*Math.sin(a);return Math.abs(s)>o+1e-12}export{i as a,r as i,t as n,e as r,n as t};

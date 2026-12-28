@@ -1,1 +1,0 @@
-var e=(e,t,n)=>Math.max(t,Math.min(n,e)),t=(e,t,n,r)=>t+(e-t)*Math.exp(-n*r),n=(e,t)=>Math.atan2(Math.sin(t-e),Math.cos(t-e));function r(e){return()=>{e|=0,e=e+0x6d2b79f5|0;let t=Math.imul(e^e>>>15,1|e);return(((t=t+Math.imul(t^t>>>7,61|t)^t)^t>>>14)>>>0)/4294967296}}export{r as i,e as n,t as r,n as t};

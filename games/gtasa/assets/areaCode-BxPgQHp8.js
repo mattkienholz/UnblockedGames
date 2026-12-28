@@ -1,1 +1,0 @@
-var e=(e,t)=>e===t||e===13;export{e as t};
