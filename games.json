@@ -280,13 +280,13 @@
     "iframe": "<iframe src=\"./games/karlson/index.html\" title=\"Karlson\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "Coming soon",
-    "title": "Coming soon",
-    "category": "Arcade",
-    "controls": "Space / Tap",
-    "description": "Launch a kinetic orb around circular gravity rings and catch the exact timing window.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "gta-san-andreas",
+    "title": "GTA: San Andreas",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / F / Shift",
+    "description": "Explore Los Santos, drive vehicles, and complete missions in this WebAssembly port of Grand Theft Auto: San Andreas.",
+    "thumbnail": "./src/assets/images/gtasa.png",
+    "iframe": "<iframe src=\"./games/GTA_SA_Web/SAWeb.html\" title=\"GTA: San Andreas\" allow=\"cross-origin-isolated; autoplay; fullscreen\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "Coming soon",
