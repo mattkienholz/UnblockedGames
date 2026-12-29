@@ -6,7 +6,8 @@
     "controls": "WASD / Mouse",
     "description": "Collect all seven notebooks and escape the schoolhouse in this Unity WebGL port.",
     "thumbnail": "./src/assets/images/baldibasics.jpg",
-    "iframe": "<iframe src=\"./games/baldi-remaster/index.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/baldi-remaster/index.html\" title=\"Baldi's Basics Classic Remastered\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "repo",
@@ -15,7 +16,8 @@
     "controls": "WASD / Mouse",
     "description": "Retrieve valuable objects from haunted physics-based environments and extract them safely.",
     "thumbnail": "./src/assets/images/R.E.P.O.jpg",
-    "iframe": "<iframe src=\"./games/repo/index.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/repo/index.html\" title=\"R.E.P.O.\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "suggest-a-web-port",
@@ -24,7 +26,8 @@
     "controls": "Mouse / Keyboard",
     "description": "Have a game or web port you want added to mattkienholz Library? Read the rules and submit your suggestion here!",
     "thumbnail": "./src/assets/images/suggestion.png",
-    "iframe": "<iframe src=\"https://docs.google.com/forms/d/e/1FAIpQLScr7WxFeY1uewm34duHFP40VpWbT8B70oWfs6s7HpzAkJ-B4g/viewform\" title=\"Web Port / Game Suggestions\" loading=\"lazy\"></iframe>"
+    "iframe": "<iframe src=\"https://docs.google.com/forms/d/e/1FAIpQLScr7WxFeY1uewm34duHFP40VpWbT8B70oWfs6s7HpzAkJ-B4g/viewform\" title=\"Web Port / Game Suggestions\" loading=\"lazy\"></iframe>",
+    "featured": true
   },
   {
     "id": "tomb-of-the-mask",
@@ -33,7 +36,8 @@
     "controls": "Arrow Keys / WASD",
     "description": "Dash across neon labyrinth walls, collect dots, and dodge traps before the rising tide catches you.",
     "thumbnail": "./src/assets/images/Site-community-image.webp",
-    "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/totm-main/index.html\" title=\"Tomb of the Mask\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "super-mario-64",
@@ -42,7 +46,8 @@
     "controls": "Arrow Keys / WASD / Z / X",
     "description": "Explore Princess Peach's castle, jump into paintings, and collect Power Stars across 3D courses. NOTE: you need to have your own LEGAL rom to play sm64",
     "thumbnail": "./src/assets/images/Super_Mario_64.png",
-    "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/sm64/index.html\" title=\"Super Mario 64\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "super-smash-bros-64",
@@ -51,7 +56,8 @@
     "controls": "Arrow Keys / Z / X / C",
     "description": "Load your own legally dumped Super Smash Bros. (.z64 / .n64) ROM file and battle with classic Nintendo fighters.",
     "thumbnail": "./src/assets/images/Supersmashbox.jpg",
-    "iframe": "<iframe src=\"./games/ssb64/index.html\" title=\"Super Smash Bros.\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/ssb64/index.html\" title=\"Super Smash Bros.\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "meat-boy",
@@ -60,7 +66,8 @@
     "controls": "Arrow Keys / Space to Jump",
     "description": "Leap across buzzsaws, wall-jump through hazard-filled stages, and rescue Bandage Girl in this classic Flash platformer.",
     "thumbnail": "./src/assets/images/MEATBOY.jpg",
-    "iframe": "<iframe src=\"./games/meatboy/index.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/meatboy/index.html\" title=\"Meat Boy\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "meccha-chameleon",
@@ -69,7 +76,8 @@
     "controls": "Arrow Keys / Space / Mouse",
     "description": "Swing, grapple, and blend into neon environments using your chameleon tongue and abilities.",
     "thumbnail": "./src/assets/images/meccha.jpg",
-    "iframe": "<iframe src=\"./games/mechachameleon/index.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/mechachameleon/index.html\" title=\"Meccha Chameleon\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "gta-3",
@@ -78,7 +86,8 @@
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore Liberty City, steal cars, and complete missions in this full WebAssembly port of Grand Theft Auto III.",
     "thumbnail": "./src/assets/images/GTA-III.jpg",
-    "iframe": "<iframe src=\"./games/GTA3Web/index.html\" title=\"GTA III\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/GTA3Web/index.html\" title=\"GTA III\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "caseohs-basics",
@@ -87,7 +96,8 @@
     "controls": "WASD / Mouse",
     "description": "Collect fast food items to feed CaseOh's calories before time runs out.",
     "thumbnail": "./src/assets/images/caseoh.png",
-    "iframe": "<iframe src=\"./games/baldi-caseoh/index.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/baldi-caseoh/index.html\" title=\"CaseOh's Basics in Eating and Fast Food\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "henry-bank",
@@ -96,7 +106,8 @@
     "controls": "Mouse / Point & Click",
     "description": "Choose from absurd gadgets and disguises to help Henry Stickmin break into a heavily guarded desert vault.",
     "thumbnail": "./src/assets/images/breakingbank.jpg",
-    "iframe": "<iframe src=\"./games/henry-stickmin/bank.html\" title=\"Breaking the Bank\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/henry-stickmin/bank.html\" title=\"Breaking the Bank\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "henry-prison",
@@ -105,7 +116,8 @@
     "controls": "Mouse / Point & Click",
     "description": "Help Henry Stickmin outsmart guards and find a way out of West Mesa Penitentiary across multiple endings.",
     "thumbnail": "./src/assets/images/escapingprison.png",
-    "iframe": "<iframe src=\"./games/henry-stickmin/prison.html\" title=\"Escaping the Prison\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/henry-stickmin/prison.html\" title=\"Escaping the Prison\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "henry-diamond",
@@ -114,7 +126,8 @@
     "controls": "Mouse / Point & Click",
     "description": "Sneak or smash your way through the museum to snatch the prized Tunisian Diamond.",
     "thumbnail": "./src/assets/images/diamond.png",
-    "iframe": "<iframe src=\"./games/henry-stickmin/diamond.html\" title=\"Stealing the Diamond\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/henry-stickmin/diamond.html\" title=\"Stealing the Diamond\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "henry-airship",
@@ -123,7 +136,8 @@
     "controls": "Mouse / Point & Click",
     "description": "Team up with the government to take down the Toppat Clan aboard their massive flying airship.",
     "thumbnail": "./src/assets/images/airship.jpg",
-    "iframe": "<iframe src=\"./games/henry-stickmin/airship.html\" title=\"Infiltrating the Airship\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/henry-stickmin/airship.html\" title=\"Infiltrating the Airship\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "henry-complex",
@@ -132,7 +146,8 @@
     "controls": "Mouse / Point & Click",
     "description": "Break out of the frozen high-security Wall prison using quick reactions, disguises, and chaotic choices.",
     "thumbnail": "./src/assets/images/fleeingthecomplex.png",
-    "iframe": "<iframe src=\"./games/henry-stickmin/complex.html\" title=\"Fleeing the Complex\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/henry-stickmin/complex.html\" title=\"Fleeing the Complex\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "people-playground",
@@ -141,7 +156,8 @@
     "controls": "Mouse / Left-Click / Drag / Space",
     "description": "Experiment with ragdoll physics, contraptions, and weapons in an open 2D sandbox.",
     "thumbnail": "./src/assets/images/peopleplayground.jpg",
-    "iframe": "<iframe src=\"./games/people-playground/index.html\" title=\"People Playground\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/people-playground/index.html\" title=\"People Playground\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "clover-pit",
@@ -150,7 +166,8 @@
     "controls": "Mouse / Left-Click",
     "description": "Spin the slot machine, pay off your debt, and build wild synergies in this roguelite horror game.",
     "thumbnail": "./src/assets/images/cloverpit.png",
-    "iframe": "<iframe src=\"./games/clover-pit/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/clover-pit/index.html\" title=\"CloverPit\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "ddlc",
@@ -159,7 +176,8 @@
     "controls": "Mouse / Left-Click / Space / Enter",
     "description": "Write poems, get to know the members of the Literature Club, and uncover what lies beneath the surface.",
     "thumbnail": "./src/assets/images/ddlc.jpg",
-    "iframe": "<iframe src=\"./games/ddlc/index.html\" title=\"Doki Doki Literature Club!\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/ddlc/index.html\" title=\"Doki Doki Literature Club!\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "raldis-crackhouse",
@@ -168,7 +186,8 @@
     "controls": "WASD / Mouse / Shift / Space",
     "description": "Collect notebooks, dodge chaotic characters, and escape the schoolhouse in this Baldi mod WebGL port.",
     "thumbnail": "./src/assets/images/raldi.jpg",
-    "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/RaldiWeb/index.html\" title=\"Raldi's Crackhouse\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "getting-over-it",
@@ -177,7 +196,8 @@
     "controls": "Mouse / Drag Hammer",
     "description": "Climb an enormous mountain of surreal obstacles using only a Yosemite hammer and a cauldron.",
     "thumbnail": "./src/assets/images/overit.jpg",
-    "iframe": "<iframe src=\"./games/getting-over-it/index.html\" title=\"Getting Over It\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/getting-over-it/index.html\" title=\"Getting Over It\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "turbo-dismount",
@@ -186,7 +206,8 @@
     "controls": "WASD / Arrow Keys / Space / Mouse",
     "description": "Launch Mr. Dismount in different vehicles across ramps, obstacles, and traffic to score maximum kinetic damage.",
     "thumbnail": "./src/assets/images/turbodismount.jpg",
-    "iframe": "<iframe src=\"./games/turbodismount/index.html\" title=\"Turbo Dismount\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/turbodismount/index.html\" title=\"Turbo Dismount\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "among-us",
@@ -195,7 +216,8 @@
     "controls": "WASD / Mouse / Space / E",
     "description": "Complete tasks around the spaceship and figure out who the Impostor is before the crew is eliminated.",
     "thumbnail": "./games/amongus/banner.jpeg",
-    "iframe": "<iframe src=\"./games/amongus/index.html\" title=\"Among Us\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/amongus/index.html\" title=\"Among Us\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "undertale",
@@ -204,7 +226,8 @@
     "controls": "Arrow Keys / Z / X / C",
     "description": "Explore the Underground, dodge bullet-hell attacks, and choose whether to fight or show mercy to every monster you meet.",
     "thumbnail": "./src/assets/images/Undertale.png",
-    "iframe": "<iframe src=\"./games/undertale/index.html\" title=\"Undertale\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/undertale/index.html\" title=\"Undertale\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "gta-vice-city",
@@ -213,8 +236,8 @@
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore 1980s Vice City, drive vehicles, listen to the radio, and complete missions in this WebAssembly port of Grand Theft Auto: Vice City.",
     "thumbnail": "./src/assets/images/gtavc.png",
-    "iframe": "<iframe src=\"./games/gtavc/index.html\" title=\"GTA: Vice City\" loading=\"lazy\" allowfullscreen></iframe>"
-
+    "iframe": "<iframe src=\"./games/gtavc/index.html\" title=\"GTA: Vice City\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "fnaf-world",
@@ -223,7 +246,8 @@
     "controls": "WASD / Arrow Keys / Mouse",
     "description": "Build a party of Five Nights at Freddy's animatronics, explore Animatronica, and battle enemies in turn-based RPG combat.",
     "thumbnail": "./src/assets/images/fnaf-world.png",
-    "iframe": "<iframe src=\"./games/fnaf world/index.html\" title=\"FNaF World\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/fnaf world/index.html\" title=\"FNaF World\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "andys-apple-farm",
@@ -232,7 +256,8 @@
     "controls": "WASD / Arrow Keys / Mouse / Z / Enter",
     "description": "Play through retro educational mini-games on Andy's farm and uncover the dark secrets hidden beneath the surface.",
     "thumbnail": "./src/assets/images/andys-apple-farm.png",
-    "iframe": "<iframe src=\"./games/andys-apple-farm/index.html\" title=\"Andy's Apple Farm\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/andys-apple-farm/index.html\" title=\"Andy's Apple Farm\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "megabonk",
@@ -241,7 +266,8 @@
     "controls": "WASD / Mouse / Space",
     "description": "Fight through hordes of enemies, smash mobs, and stack chaotic upgrades in this 3D roguelike survival action game.",
     "thumbnail": "./src/assets/images/megabonk.png",
-    "iframe": "<iframe src=\"./games/megabonk/index.html\" title=\"Megabonk\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/megabonk/index.html\" title=\"Megabonk\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "bendy-and-the-ink-machine",
@@ -250,7 +276,8 @@
     "controls": "WASD / Mouse / Space / E / Shift",
     "description": "Explore the abandoned Joey Drew Studios, solve puzzles, and survive the ink-stained horrors in this Unity WebGL port of Bendy and the Ink Machine.",
     "thumbnail": "./src/assets/images/BATIMBETA.jpg",
-    "iframe": "<iframe src=\"./games/bendy/index.html\" title=\"Bendy and the Ink Machine\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/bendy/index.html\" title=\"Bendy and the Ink Machine\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "kerbal-space-program",
@@ -259,7 +286,8 @@
     "controls": "WASD / Mouse / Space / Shift / Ctrl",
     "description": "Design and build rockets, launch spacecraft into orbit, and explore moons and planets in this Unity WebGL port of Kerbal Space Program.",
     "thumbnail": "./src/assets/images/KERBAL.jpg",
-    "iframe": "<iframe src=\"./games/Kerbal/index.html\" title=\"Kerbal Space Program\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/Kerbal/index.html\" title=\"Kerbal Space Program\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "deltarune",
@@ -268,7 +296,8 @@
     "controls": "Arrow Keys / Z / X / C",
     "description": "Fall into the Dark World with Kris, Susie, and Ralsei across Chapters 1 through 3 in this WebAssembly port of Deltarune.",
     "thumbnail": "./src/assets/images/DELTARUNE.jpg",
-    "iframe": "<iframe src=\"./games/deltarune/index.html\" title=\"Deltarune (Chapters 1-3)\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/deltarune/index.html\" title=\"Deltarune (Chapters 1-3)\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "karlson",
@@ -277,7 +306,8 @@
     "controls": "WASD / Mouse / Space / Shift / E",
     "description": "Wall-run, slow down time, and blast through enemies in Dani's fast-paced 3D parkour FPS.",
     "thumbnail": "./src/assets/images/Karlson.png",
-    "iframe": "<iframe src=\"./games/karlson/index.html\" title=\"Karlson\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/karlson/index.html\" title=\"Karlson\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "sunky-schoolhouse",
@@ -286,7 +316,8 @@
     "controls": "WASD / Mouse / Space / Shift",
     "description": "play a sonic schoolhouse parody of the sunky series.",
     "thumbnail": "./src/assets/images/SUNKYSUNKY.png",
-    "iframe": "<iframe src=\"./games/SCHOOLHOUSE/SCHOOLHOUSE.html\" title=\"Sunky Schoolhouse\" allow=\"cross-origin-isolated; autoplay; fullscreen\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/SCHOOLHOUSE/SCHOOLHOUSE.html\" title=\"Sunky Schoolhouse\" allow=\"cross-origin-isolated; autoplay; fullscreen\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "granny",
@@ -295,7 +326,8 @@
     "controls": "WASD / Mouse / E / Space / C",
     "description": "Solve puzzles, find keys, and escape Granny's house within five days without making a sound in this Unity WebGL horror game.",
     "thumbnail": "./src/assets/images/granny.png",
-    "iframe": "<iframe src=\"./games/GrannyWeb/index.html\" title=\"Granny\" loading=\"lazy\" allowfullscreen></iframe>"
+    "iframe": "<iframe src=\"./games/GrannyWeb/index.html\" title=\"Granny\" loading=\"lazy\" allowfullscreen></iframe>",
+    "featured": true
   },
   {
     "id": "Coming soon",

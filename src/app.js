@@ -966,8 +966,13 @@ function updateMetrics() {
   }
 }
 
+function getFeaturedGame() {
+  const allGames = getAllGames();
+  return allGames.find((g) => g.featured === true) || allGames[0] || null;
+}
+
 function updateSpotlight() {
-  const featured = getAllGames()[0];
+  const featured = getFeaturedGame();
   if (!featured) {
     return;
   }
@@ -1023,6 +1028,8 @@ function getFilteredGames() {
     list.sort((a, b) => a.title.localeCompare(b.title));
   } else if (state.sortBy === 'played') {
     list.sort((a, b) => (state.playCounts[b.id] || 0) - (state.playCounts[a.id] || 0));
+  } else if (state.sortBy === 'featured') {
+    list.sort((a, b) => Number(b.featured === true) - Number(a.featured === true));
   }
 
   return list;
@@ -1129,10 +1136,15 @@ function renderCatalog() {
     const meta = document.createElement('p');
     meta.className = 'card-meta';
     const plays = state.playCounts[game.id] || 0;
-    meta.textContent =
-      plays > 0
-        ? `${game.category} · ${game.controls} · ${plays} ${plays === 1 ? 'play' : 'plays'}`
-        : `${game.category} · ${game.controls}`;
+    const metaParts = [];
+    if (game.featured === true) {
+      metaParts.push('Featured');
+    }
+    metaParts.push(game.category, game.controls);
+    if (plays > 0) {
+      metaParts.push(`${plays} ${plays === 1 ? 'play' : 'plays'}`);
+    }
+    meta.textContent = metaParts.join(' · ');
 
     const desc = document.createElement('p');
     desc.className = 'card-description';
@@ -1347,15 +1359,21 @@ function setActiveCategory(category) {
 }
 
 function buildExportableJson() {
-  const cleanGames = getAllGames().map(({ id, title, category, controls, description, thumbnail, iframe }) => ({
-    id,
-    title,
-    category,
-    controls,
-    description,
-    thumbnail: thumbnail || '',
-    iframe: iframe || '',
-  }));
+  const cleanGames = getAllGames().map(({ id, title, category, controls, description, thumbnail, iframe, featured }) => {
+    const entry = {
+      id,
+      title,
+      category,
+      controls,
+      description,
+      thumbnail: thumbnail || '',
+      iframe: iframe || '',
+    };
+    if (featured === true) {
+      entry.featured = true;
+    }
+    return entry;
+  });
   return JSON.stringify(cleanGames, null, 2);
 }
 
@@ -1437,16 +1455,16 @@ function wireEvents() {
   });
 
   els.playFeaturedBtn?.addEventListener('click', () => {
-    const first = getAllGames()[0];
-    if (first) {
-      launchGame(first.id);
+    const featured = getFeaturedGame();
+    if (featured) {
+      launchGame(featured.id);
     }
   });
 
   els.heroSpotlight?.addEventListener('click', () => {
-    const first = getAllGames()[0];
-    if (first) {
-      launchGame(first.id);
+    const featured = getFeaturedGame();
+    if (featured) {
+      launchGame(featured.id);
     }
   });
 
