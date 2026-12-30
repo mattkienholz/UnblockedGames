@@ -1,10 +1,4 @@
 /*! coi-serviceworker - enables Cross-Origin Isolation (SharedArrayBuffer) on static hosts like GitHub Pages */
-/*
- * Serves Cross-Origin-Opener-Policy: same-origin and
- * Cross-Origin-Embedder-Policy: credentialless via Service Worker so
- * WebAssembly games that require SharedArrayBuffer (e.g. GTA: San Andreas,
- * Sunky Schoolhouse) work when embedded in same-origin iframes.
- */
 if (typeof window === 'undefined') {
   self.addEventListener('install', () => {
     self.skipWaiting();
@@ -15,9 +9,7 @@ if (typeof window === 'undefined') {
   });
 
   self.addEventListener('message', (event) => {
-    if (!event.data) {
-      return;
-    }
+    if (!event.data) return;
     if (event.data.type === 'deregister') {
       self.registration
         .unregister()
@@ -72,24 +64,11 @@ if (typeof window === 'undefined') {
     if (window.crossOriginIsolated) {
       try {
         window.sessionStorage.removeItem(RELOAD_KEY);
-      } catch {
-        // Ignore sessionStorage errors
-      }
+      } catch {}
       return;
     }
 
     if (!window.isSecureContext || !('serviceWorker' in navigator)) {
-      return;
-    }
-
-    // Avoid reload loops if this page is embedded inside a cross-origin wrapper iframe
-    let isTopLevel = true;
-    try {
-      isTopLevel = window.self === window.top;
-    } catch {
-      isTopLevel = false;
-    }
-    if (!isTopLevel) {
       return;
     }
 
@@ -98,9 +77,7 @@ if (typeof window === 'undefined') {
 
     const reloadOnce = () => {
       try {
-        if (window.sessionStorage.getItem(RELOAD_KEY) === '1') {
-          return;
-        }
+        if (window.sessionStorage.getItem(RELOAD_KEY) === '1') return;
         window.sessionStorage.setItem(RELOAD_KEY, '1');
       } catch {
         return;
@@ -117,17 +94,13 @@ if (typeof window === 'undefined') {
         }
 
         const watchWorker = (worker) => {
-          if (!worker) {
-            return;
-          }
+          if (!worker) return;
           if (worker.state === 'activated' && !navigator.serviceWorker.controller) {
             reloadOnce();
             return;
           }
           worker.addEventListener('statechange', () => {
-            if (worker.state === 'activated') {
-              reloadOnce();
-            }
+            if (worker.state === 'activated') reloadOnce();
           });
         };
 
@@ -136,8 +109,6 @@ if (typeof window === 'undefined') {
           watchWorker(registration.installing);
         });
       })
-      .catch(() => {
-        // Service worker registration blocked (e.g. private browsing / restricted policy)
-      });
+      .catch(() => {});
   })();
 }
