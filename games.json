@@ -294,7 +294,7 @@
     "category": "Horror",
     "controls": "WASD / Mouse / E / Space / C",
     "description": "Solve puzzles, find keys, and escape Granny's house within five days without making a sound in this Unity WebGL horror game.",
-    "thumbnail": "./src/assets/images/granny.png",
+    "thumbnail": "./src/assets/images/GRANNYSHOUSE.jpg",
     "iframe": "<iframe src=\"./games/GrannyWeb/index.html\" title=\"Granny\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
@@ -303,7 +303,7 @@
     "category": "Action",
     "controls": "WASD / Mouse / Space / F / Shift",
     "description": "Explore Los Santos, drive vehicles, and complete missions in this WebAssembly port of Grand Theft Auto: San Andreas.",
-    "thumbnail": "./src/assets/images/gtasa.png",
+    "thumbnail": "./src/assets/images/sanandreas.png",
     "iframe": "<iframe src=\"https://mattkienholz.github.io/san-andreas/\" title=\"GTA: San Andreas\" allow=\"cross-origin-isolated; autoplay; fullscreen\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
