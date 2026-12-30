@@ -191,23 +191,23 @@
   },
   {
     "slot": 20,
-    "id": "slot-20",
-    "title": "Wallpaper Slot 20",
-    "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
-    "muted": false,
-    "enabled": false
+    "id": "roblox-developer-song",
+    "title": "If You're a Roblox Developer",
+    "type": "video",
+    "src": "./animated-wallpapers/If_you_re_a_Roblox_developer__PLEASE_steal_this_song.mp4",
+    "description": "Animated wallpaper.",
+    "muted": true,
+    "enabled": true
   },
   {
     "slot": 21,
-    "id": "slot-21",
-    "title": "Wallpaper Slot 21",
-    "type": "image",
-    "src": "",
-    "description": "Add an image to ./wallpapers/ and set src to enable.",
-    "muted": false,
-    "enabled": false
+    "id": "mokey",
+    "title": "Mokey",
+    "type": "video",
+    "src": "./animated-wallpapers/mokey.mp4",
+    "description": "Animated wallpaper.",
+    "muted": true,
+    "enabled": true
   },
   {
     "slot": 22,
