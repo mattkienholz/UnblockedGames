@@ -298,13 +298,13 @@
     "iframe": "<iframe src=\"./games/GrannyWeb/index.html\" title=\"Granny\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "Coming soon",
-    "title": "Coming soon",
+    "id": "gta-san-andreas",
+    "title": "GTA: San Andreas",
     "category": "Action",
-    "controls": "Up & Down / Space",
-    "description": "Vault over security drones and slide under laser gates across endless neon rooftops.",
-    "thumbnail": "",
-    "iframe": ""
+    "controls": "WASD / Mouse / Space / F / Shift",
+    "description": "Explore Los Santos, drive vehicles, and complete missions in this WebAssembly port of Grand Theft Auto: San Andreas.",
+    "thumbnail": "./src/assets/images/gtasa.png",
+    "iframe": "<iframe src=\"https://mattkienholz.github.io/san-andreas/\" title=\"GTA: San Andreas\" allow=\"cross-origin-isolated; autoplay; fullscreen\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
     "id": "Coming soon",
