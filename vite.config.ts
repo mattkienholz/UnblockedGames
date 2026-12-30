@@ -52,6 +52,10 @@ export default defineConfig(() => {
               force: true,
             });
           }
+          const rootCoiSw = path.resolve(__dirname, 'coi-serviceworker.js');
+          if (fs.existsSync(rootCoiSw)) {
+            fs.copyFileSync(rootCoiSw, path.resolve(distDir, 'coi-serviceworker.js'));
+          }
         },
       },
     ],

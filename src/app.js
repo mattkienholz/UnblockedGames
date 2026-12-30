@@ -863,15 +863,51 @@ function createIframeElement(game) {
     return null;
   }
 
+  const defaultPermissions = [
+    'fullscreen',
+    'autoplay',
+    'gamepad',
+    'clipboard-read',
+    'clipboard-write',
+    'cross-origin-isolated',
+  ];
+
+  // Preserve any extra allow permissions specified on the game's iframe markup
+  const mergedPermissions = new Set(defaultPermissions);
+  const rawIframe = String(game.iframe || '');
+  if (rawIframe.toLowerCase().includes('<iframe')) {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawIframe, 'text/html');
+      const rawAllow = doc.querySelector('iframe')?.getAttribute('allow') || '';
+      for (const token of rawAllow.split(';')) {
+        const cleaned = token.trim();
+        if (cleaned) {
+          mergedPermissions.add(cleaned);
+        }
+      }
+    } catch {
+      // Fall back to defaultPermissions
+    }
+  }
+
   const iframe = document.createElement('iframe');
   iframe.src = safeSrc;
   iframe.title = game.title;
   iframe.allowFullscreen = true;
   iframe.setAttribute('loading', 'eager');
-  iframe.setAttribute(
-    'allow',
-    'fullscreen; autoplay; gamepad; clipboard-read; clipboard-write'
-  );
+  iframe.setAttribute('allow', Array.from(mergedPermissions).join('; '));
+
+  // Allow cross-origin embeds (e.g. Google Forms) to load when parent page is crossOriginIsolated
+  try {
+    const resolved = new URL(safeSrc, window.location.href);
+    if (window.crossOriginIsolated && resolved.origin !== window.location.origin) {
+      iframe.setAttribute('credentialless', '');
+    }
+  } catch {
+    // Ignore URL parsing errors
+  }
+
   return iframe;
 }
 
