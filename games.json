@@ -216,6 +216,17 @@
     "iframe": "<iframe src=\"./games/gtavc/index.html\" title=\"GTA: Vice City\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
+    "id": "gta-san-andreas",
+    "title": "GTA: San Andreas",
+    "category": "Action",
+    "controls": "WASD / Mouse / Space / F / Shift",
+    "description": "Explore the full state of San Andreas, drive vehicles, and play missions in this WebAssembly port of Grand Theft Auto: San Andreas.",
+    "thumbnail": "./src/assets/images/gtasa.png",
+    "iframe": "",
+    "url": "https://mattkienholz.github.io/san-andreas/",
+    "openInNewTab": true
+  },
+  {
     "id": "fnaf-world",
     "title": "FNaF World",
     "category": "RPG",
@@ -294,19 +305,17 @@
     "category": "Horror",
     "controls": "WASD / Mouse / E / Space / C",
     "description": "Solve puzzles, find keys, and escape Granny's house within five days without making a sound in this Unity WebGL horror game.",
-    "thumbnail": "./src/assets/images/GRANNYSHOUSE.jpg",
+    "thumbnail": "./src/assets/images/granny.png",
     "iframe": "<iframe src=\"./games/GrannyWeb/index.html\" title=\"Granny\" loading=\"lazy\" allowfullscreen></iframe>"
   },
   {
-    "id": "gta-san-andreas",
-    "title": "GTA: San Andreas",
+    "id": "Coming soon",
+    "title": "Coming soon",
     "category": "Action",
-    "controls": "WASD / Mouse / Space / F / Shift",
-    "description": "Explore the full state of San Andreas, drive vehicles, and play missions in this WebAssembly port of Grand Theft Auto: San Andreas.",
-    "thumbnail": "./src/assets/images/gtasa.png",
-    "iframe": "",
-    "url": "https://mattkienholz.github.io/san-andreas/",
-    "openInNewTab": true
+    "controls": "Up & Down / Space",
+    "description": "Vault over security drones and slide under laser gates across endless neon rooftops.",
+    "thumbnail": "",
+    "iframe": ""
   },
   {
     "id": "Coming soon",

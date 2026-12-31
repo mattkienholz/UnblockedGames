@@ -1070,6 +1070,33 @@ button {
   overflow-x: auto;
 }
 
+.bg-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bg-tag-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.bg-tag-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: wrap;
+}
+
 .bg-filter-tab {
   background: transparent;
   border: 0;

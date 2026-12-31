@@ -52,6 +52,7 @@ const state = {
   wallpapersLoading: true,
   wallpapersError: '',
   bgFilter: 'featured',
+  bgTagFilter: 'all',
 };
 
 const els = {
@@ -102,6 +103,7 @@ const els = {
   bgConfirmStep: document.getElementById('bg-confirm-step'),
   bgFeaturedCount: document.getElementById('bg-featured-count'),
   bgFilterTabs: Array.from(document.querySelectorAll('#bg-filter-tabs .bg-filter-tab')),
+  bgTagTabsContainer: document.getElementById('bg-tag-tabs'),
   bgFeaturedStatus: document.getElementById('bg-featured-status'),
   bgFeaturedGrid: document.getElementById('bg-featured-grid'),
   bgPickImageBtn: document.getElementById('bg-pick-image-btn'),
@@ -359,6 +361,98 @@ function pauseFeaturedGridVideos() {
   }
 }
 
+const DEFAULT_WALLPAPER_TAGS = [
+  'indie-wallpaper',
+  'iconic-wallpaper',
+  'gen-alpha-wallpapers-for-fat-chuds',
+];
+
+const WALLPAPER_TAG_LABELS = {
+  'indie-wallpaper': 'Indie Wallpaper',
+  'iconic-wallpaper': 'Iconic Wallpaper',
+  'gen-alpha-wallpapers-for-fat-chuds': 'Gen Alpha Wallpapers for Fat Chuds',
+};
+
+function normalizeWallpaperTags(entry) {
+  const raw = Array.isArray(entry?.tags)
+    ? entry.tags
+    : typeof entry?.tag === 'string'
+      ? [entry.tag]
+      : [];
+  const seen = new Set();
+  const tags = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') {
+      continue;
+    }
+    const cleaned = item.trim().toLowerCase();
+    if (cleaned && !seen.has(cleaned)) {
+      seen.add(cleaned);
+      tags.push(cleaned);
+    }
+  }
+  return tags;
+}
+
+function formatWallpaperTagLabel(tag) {
+  if (WALLPAPER_TAG_LABELS[tag]) {
+    return WALLPAPER_TAG_LABELS[tag];
+  }
+  return tag
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+function getAvailableWallpaperTags() {
+  const seen = new Set(DEFAULT_WALLPAPER_TAGS);
+  const tags = [...DEFAULT_WALLPAPER_TAGS];
+  for (const entry of state.featuredWallpapers) {
+    if (!Array.isArray(entry?.tags)) {
+      continue;
+    }
+    for (const tag of entry.tags) {
+      if (tag && !seen.has(tag)) {
+        seen.add(tag);
+        tags.push(tag);
+      }
+    }
+  }
+  return tags;
+}
+
+function renderBgTagTabs() {
+  if (!els.bgTagTabsContainer) {
+    return;
+  }
+  const tags = getAvailableWallpaperTags();
+  els.bgTagTabsContainer.innerHTML = '';
+
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.className = `bg-filter-tab${state.bgTagFilter === 'all' ? ' is-active' : ''}`;
+  allBtn.setAttribute('data-bg-tag', 'all');
+  allBtn.setAttribute('role', 'tab');
+  allBtn.setAttribute('aria-selected', String(state.bgTagFilter === 'all'));
+  allBtn.textContent = 'All Tags';
+  allBtn.addEventListener('click', () => setBgTagFilter('all'));
+  els.bgTagTabsContainer.appendChild(allBtn);
+
+  for (const tag of tags) {
+    const isActive = state.bgTagFilter === tag;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `bg-filter-tab${isActive ? ' is-active' : ''}`;
+    btn.setAttribute('data-bg-tag', tag);
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(isActive));
+    btn.textContent = formatWallpaperTagLabel(tag);
+    btn.addEventListener('click', () => setBgTagFilter(tag));
+    els.bgTagTabsContainer.appendChild(btn);
+  }
+}
+
 function setBgFilter(filterKey) {
   state.bgFilter = filterKey;
   for (const tab of els.bgFilterTabs) {
@@ -369,10 +463,18 @@ function setBgFilter(filterKey) {
   renderFeaturedWallpapers();
 }
 
+function setBgTagFilter(tagKey) {
+  state.bgTagFilter = tagKey || 'all';
+  renderBgTagTabs();
+  renderFeaturedWallpapers();
+}
+
 function renderFeaturedWallpapers() {
   if (!els.bgFeaturedGrid || !els.bgFeaturedStatus || !els.bgFeaturedCount) {
     return;
   }
+
+  renderBgTagTabs();
 
   const slots = state.featuredWallpapers;
   const activeCount = slots.filter(isWallpaperSlotActive).length;
@@ -406,13 +508,21 @@ function renderFeaturedWallpapers() {
     visible = slots.filter(isWallpaperSlotActive);
   }
 
+  if (state.bgTagFilter !== 'all') {
+    visible = visible.filter((entry) => Array.isArray(entry.tags) && entry.tags.includes(state.bgTagFilter));
+  }
+
   if (visible.length === 0) {
-    els.bgFeaturedStatus.textContent =
-      state.bgFilter === 'image'
-        ? 'No active image wallpapers yet. Add files to ./wallpapers/ and enable a slot in wallpapers.json.'
-        : state.bgFilter === 'video'
-          ? 'No active animated wallpapers yet. Add videos to ./animated-wallpapers/ and enable a slot in wallpapers.json.'
-          : 'No featured wallpapers enabled yet. Edit wallpapers.json to enable any of the 50 slots.';
+    if (state.bgTagFilter !== 'all') {
+      els.bgFeaturedStatus.textContent = `No wallpapers tagged "${state.bgTagFilter}" yet. Add "${state.bgTagFilter}" to a slot's "tags" array in wallpapers.json.`;
+    } else {
+      els.bgFeaturedStatus.textContent =
+        state.bgFilter === 'image'
+          ? 'No active image wallpapers yet. Add files to ./wallpapers/ and enable a slot in wallpapers.json.'
+          : state.bgFilter === 'video'
+            ? 'No active animated wallpapers yet. Add videos to ./animated-wallpapers/ and enable a slot in wallpapers.json.'
+            : 'No featured wallpapers enabled yet. Edit wallpapers.json to enable any of the 50 slots.';
+    }
     els.bgFeaturedStatus.classList.remove('is-hidden');
     els.bgFeaturedGrid.innerHTML = '';
     return;
@@ -512,9 +622,14 @@ function renderFeaturedWallpapers() {
     const meta = document.createElement('span');
     meta.className = 'bg-wallpaper-meta';
     const typeLabel = entry.type === 'video' ? 'Animated' : 'Image';
-    meta.textContent = isCurrent
-      ? `Slot ${slotNum} · ${typeLabel} · Active`
-      : `Slot ${slotNum} · ${typeLabel}`;
+    const metaParts = [`Slot ${slotNum}`, typeLabel];
+    if (Array.isArray(entry.tags) && entry.tags.length > 0) {
+      metaParts.push(entry.tags.map(formatWallpaperTagLabel).join(', '));
+    }
+    if (isCurrent) {
+      metaParts.push('Active');
+    }
+    meta.textContent = metaParts.join(' · ');
 
     body.appendChild(title);
     body.appendChild(meta);
@@ -755,6 +870,7 @@ async function loadWallpapersCatalog() {
       description: typeof entry?.description === 'string' ? entry.description.trim() : '',
       muted: entry?.muted !== false,
       enabled: entry?.enabled !== false,
+      tags: normalizeWallpaperTags(entry),
     }));
     state.wallpapersLoading = false;
     state.wallpapersError = '';
