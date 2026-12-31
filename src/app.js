@@ -857,6 +857,22 @@ function extractSafeIframeSrc(iframeOrUrl) {
   return null;
 }
 
+function getExternalGameUrl(game) {
+  if (!game || game.openInNewTab !== true) {
+    return null;
+  }
+  const candidate = game.url || extractSafeIframeSrc(game.iframe);
+  return extractSafeIframeSrc(candidate);
+}
+
+function recordGamePlay(gameId) {
+  state.recentIds = [gameId, ...state.recentIds.filter((id) => id !== gameId)].slice(0, 12);
+  writeStorageJson(STORAGE_KEYS.recent, state.recentIds);
+
+  state.playCounts[gameId] = (state.playCounts[gameId] || 0) + 1;
+  writeStorageJson(STORAGE_KEYS.plays, state.playCounts);
+}
+
 function createIframeElement(game) {
   const safeSrc = extractSafeIframeSrc(game.iframe);
   if (!safeSrc) {
@@ -1171,12 +1187,16 @@ function renderCatalog() {
 
     const meta = document.createElement('p');
     meta.className = 'card-meta';
+    const externalUrl = getExternalGameUrl(game);
     const plays = state.playCounts[game.id] || 0;
     const metaParts = [];
     if (game.featured === true) {
       metaParts.push('Featured');
     }
     metaParts.push(game.category, game.controls);
+    if (externalUrl) {
+      metaParts.push('New Tab');
+    }
     if (plays > 0) {
       metaParts.push(`${plays} ${plays === 1 ? 'play' : 'plays'}`);
     }
@@ -1189,11 +1209,25 @@ function renderCatalog() {
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
-    const playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = 'btn-primary card-play-btn';
-    playBtn.textContent = state.activeGameId === game.id ? 'Playing' : 'Play';
-    playBtn.addEventListener('click', () => launchGame(game.id));
+    let playBtn;
+    if (externalUrl) {
+      playBtn = document.createElement('a');
+      playBtn.href = externalUrl;
+      playBtn.target = '_blank';
+      playBtn.rel = 'noopener noreferrer';
+      playBtn.className = 'btn-primary card-play-btn';
+      playBtn.textContent = 'Play';
+      playBtn.addEventListener('click', () => {
+        recordGamePlay(game.id);
+        setTimeout(() => renderCatalog(), 0);
+      });
+    } else {
+      playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'btn-primary card-play-btn';
+      playBtn.textContent = state.activeGameId === game.id ? 'Playing' : 'Play';
+      playBtn.addEventListener('click', () => launchGame(game.id));
+    }
 
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
@@ -1285,7 +1319,26 @@ function mountGameIntoStage(game) {
 
 function launchGame(gameId) {
   const game = getGameById(gameId);
-  if (!game || !els.playerSection || !els.playerStage) {
+  if (!game) {
+    return;
+  }
+
+  const externalUrl = getExternalGameUrl(game);
+  if (externalUrl) {
+    recordGamePlay(game.id);
+    const link = document.createElement('a');
+    link.href = externalUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    renderCatalog();
+    return;
+  }
+
+  if (!els.playerSection || !els.playerStage) {
     return;
   }
 
@@ -1293,11 +1346,7 @@ function launchGame(gameId) {
   state.activeGameId = game.id;
 
   if (hasIframe) {
-    state.recentIds = [game.id, ...state.recentIds.filter((id) => id !== game.id)].slice(0, 12);
-    writeStorageJson(STORAGE_KEYS.recent, state.recentIds);
-
-    state.playCounts[game.id] = (state.playCounts[game.id] || 0) + 1;
-    writeStorageJson(STORAGE_KEYS.plays, state.playCounts);
+    recordGamePlay(game.id);
   }
 
   if (els.playerTitle) {
@@ -1395,21 +1444,29 @@ function setActiveCategory(category) {
 }
 
 function buildExportableJson() {
-  const cleanGames = getAllGames().map(({ id, title, category, controls, description, thumbnail, iframe, featured }) => {
-    const entry = {
-      id,
-      title,
-      category,
-      controls,
-      description,
-      thumbnail: thumbnail || '',
-      iframe: iframe || '',
-    };
-    if (featured === true) {
-      entry.featured = true;
+  const cleanGames = getAllGames().map(
+    ({ id, title, category, controls, description, thumbnail, iframe, featured, url, openInNewTab }) => {
+      const entry = {
+        id,
+        title,
+        category,
+        controls,
+        description,
+        thumbnail: thumbnail || '',
+        iframe: iframe || '',
+      };
+      if (featured === true) {
+        entry.featured = true;
+      }
+      if (openInNewTab === true) {
+        entry.openInNewTab = true;
+      }
+      if (typeof url === 'string' && url.trim()) {
+        entry.url = url.trim();
+      }
+      return entry;
     }
-    return entry;
-  });
+  );
   return JSON.stringify(cleanGames, null, 2);
 }
 
@@ -1481,7 +1538,7 @@ function wireEvents() {
     if (all.length === 0) {
       return;
     }
-    const playable = all.filter((g) => Boolean(extractSafeIframeSrc(g.iframe)));
+    const playable = all.filter((g) => Boolean(extractSafeIframeSrc(g.iframe) || getExternalGameUrl(g)));
     const source = playable.length > 0 ? playable : all;
     const pool = source.length > 1 ? source.filter((g) => g.id !== state.activeGameId) : source;
     const pick = pool[Math.floor(Math.random() * pool.length)];

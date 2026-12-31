@@ -171,6 +171,7 @@ button {
   white-space: nowrap;
   flex-shrink: 0;
   border: 1px solid transparent;
+  text-decoration: none;
   transition: background-color 160ms var(--ease-snappy), border-color 160ms var(--ease-snappy),
     transform 160ms var(--ease-snappy), color 160ms var(--ease-snappy);
 }
