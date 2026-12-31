@@ -1,32 +1,15 @@
-/*! coi-serviceworker - enables Cross-Origin Isolation (SharedArrayBuffer) on static hosts like GitHub Pages */
-if (typeof window === 'undefined') {
-  self.addEventListener('install', () => {
-    self.skipWaiting();
-  });
-
-  self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
-  });
-
-  self.addEventListener('message', (event) => {
-    if (!event.data) return;
-    if (event.data.type === 'deregister') {
-      self.registration
-        .unregister()
-        .then(() => self.clients.matchAll())
-        .then((clients) => {
-          clients.forEach((client) => client.navigate(client.url));
-        })
-        .catch(() => {});
-    }
-  });
-
   self.addEventListener('fetch', (event) => {
     const request = event.request;
     if (request.cache === 'only-if-cached' && request.mode !== 'same-origin') {
       return;
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return;
+    }
+    // Let other same-origin repos (like /san-andreas/) handle their own service worker cleanly
+    const scopePath = new URL(self.registration.scope).pathname;
+    const reqPath = new URL(request.url).pathname;
+    if (new URL(request.url).origin === self.location.origin && !reqPath.startsWith(scopePath)) {
       return;
     }
 
@@ -57,58 +40,3 @@ if (typeof window === 'undefined') {
         .catch(() => fetch(request))
     );
   });
-} else {
-  (function () {
-    const RELOAD_KEY = 'pocketarcade_coi_reloaded_v1';
-
-    if (window.crossOriginIsolated) {
-      try {
-        window.sessionStorage.removeItem(RELOAD_KEY);
-      } catch {}
-      return;
-    }
-
-    if (!window.isSecureContext || !('serviceWorker' in navigator)) {
-      return;
-    }
-
-    const scriptSrc = document.currentScript?.src || './coi-serviceworker.js';
-    const scopeUrl = new URL('./', scriptSrc).href;
-
-    const reloadOnce = () => {
-      try {
-        if (window.sessionStorage.getItem(RELOAD_KEY) === '1') return;
-        window.sessionStorage.setItem(RELOAD_KEY, '1');
-      } catch {
-        return;
-      }
-      window.location.reload();
-    };
-
-    navigator.serviceWorker
-      .register(scriptSrc, { scope: scopeUrl })
-      .then((registration) => {
-        if (registration.active && !navigator.serviceWorker.controller) {
-          reloadOnce();
-          return;
-        }
-
-        const watchWorker = (worker) => {
-          if (!worker) return;
-          if (worker.state === 'activated' && !navigator.serviceWorker.controller) {
-            reloadOnce();
-            return;
-          }
-          worker.addEventListener('statechange', () => {
-            if (worker.state === 'activated') reloadOnce();
-          });
-        };
-
-        watchWorker(registration.installing || registration.waiting);
-        registration.addEventListener('updatefound', () => {
-          watchWorker(registration.installing);
-        });
-      })
-      .catch(() => {});
-  })();
-}
