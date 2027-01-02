@@ -516,12 +516,12 @@
     "iframe": ""
   },
   {
-    "id": "Coming soon",
-    "title": "Coming soon",
-    "category": "Arcade",
-    "controls": "Left / Right / Up",
-    "description": "Thread thrusters through narrow orbital debris rings while managing fuel canisters.",
-    "thumbnail": "",
-    "iframe": ""
+    "id": "LineWize",
+    "title": "Linewize The Full Edition",
+    "category": "Action",
+    "controls": "Mouse",
+    "description": "Become a teacher and protect your job by Blocking students from entering unforbidden websites, or become a student and play games but avoid the teacher looking at your screen.",
+    "thumbnail": "./src/assets/images/linzewize.jpg",
+    "iframe": "<iframe src=\"./games/linewize.html\" title=\"Linewize The Full Edition\" loading=\"lazy\" allowfullscreen></iframe>"
   }
 ]
